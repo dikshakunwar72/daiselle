@@ -51,8 +51,8 @@ export default function Hero() {
             </Button>
           </div>
         </div>
-        <div className="relative lg:py-10">
-          <div className="relative z-10 mx-auto w-full max-w-[17rem] sm:max-w-[19rem]">
+        <div className="relative lg:flex lg:min-h-[38rem] lg:items-center">
+          <div className="relative z-10 mx-auto w-full max-w-[17rem] sm:max-w-[18rem] lg:max-w-[16rem] xl:max-w-[17.5rem]">
             <HeroBouquet className="w-full drop-shadow-sm" />
           </div>
           {/* book love in many languages, floating around the bouquet */}
@@ -64,9 +64,9 @@ export default function Hero() {
                 dir={w.dir}
                 title={w.meaning}
                 style={{ ...w.pos, animationDelay: `${i * -0.9}s` }}
-                className={`text-center lg:absolute lg:max-w-[11rem] lg:animate-float ${w.nowrap ? 'lg:max-w-none lg:whitespace-nowrap' : ''} ${i > 7 ? 'hidden sm:block' : ''}`}
+                className={`text-center lg:absolute lg:max-w-[9.5rem] lg:animate-float ${w.nowrap ? 'lg:max-w-none lg:whitespace-nowrap' : ''} ${w.mobile ? '' : 'hidden lg:block'}`}
               >
-                <span className={`block font-literary leading-snug text-ink-soft ${w.big ? 'text-2xl' : 'text-[1.05rem]'}`}>{w.text}</span>
+                <span className={`block font-literary leading-snug text-ink-soft ${w.big ? 'text-2xl' : 'text-[0.95rem]'}`}>{w.text}</span>
                 <span className="mt-0.5 block text-[0.62rem] font-semibold tracking-[0.18em] text-ink-faint uppercase">
                   {w.language}
                 </span>
