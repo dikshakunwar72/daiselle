@@ -19,15 +19,56 @@ export const OPEN_LIBRARY_SOURCE = {
 const cache = new Map()
 const TTL = 10 * 60 * 1000
 
+/*
+ * Search results are also kept in the browser for an hour, so a refresh or a
+ * return visit shows them at once instead of waiting on Open Library again.
+ */
+const STORE_KEY = 'daiselle-ol-cache'
+const STORE_TTL = 60 * 60 * 1000
+const STORE_MAX = 40
+const STORED = /^\/(search\.json|trending\/|subjects\/)/
+
+function readStore() {
+  try {
+    return JSON.parse(localStorage.getItem(STORE_KEY)) || {}
+  } catch {
+    return {}
+  }
+}
+
+function writeStore(key, data) {
+  try {
+    const store = readStore()
+    store[key] = { at: Date.now(), data }
+    const keys = Object.keys(store).sort((a, b) => store[b].at - store[a].at)
+    for (const k of keys.slice(STORE_MAX)) delete store[k]
+    localStorage.setItem(STORE_KEY, JSON.stringify(store))
+  } catch {
+    // storage full or blocked: the in-memory cache still works
+  }
+}
+
 /**
- * GET with a 10-minute in-memory cache, so returning to a page doesn't
- * re-fetch. Failed requests are not cached.
+ * GET with a 10-minute in-memory cache (and the one-hour browser cache for
+ * searches), so returning to a page doesn't re-fetch. Failures aren't cached.
  */
 async function cachedGet(url, params = {}, { signal } = {}) {
   const key = `${url}?${new URLSearchParams(params)}`
   const hit = cache.get(key)
   if (hit && Date.now() - hit.at < TTL) return hit.promise
-  const promise = openLibrary.get(url, { params, signal }).then((r) => r.data)
+  const persist = STORED.test(url)
+  if (persist) {
+    const stored = readStore()[key]
+    if (stored && Date.now() - stored.at < STORE_TTL) {
+      const promise = Promise.resolve(stored.data)
+      cache.set(key, { at: stored.at, promise })
+      return promise
+    }
+  }
+  const promise = openLibrary.get(url, { params, signal }).then((r) => {
+    if (persist) writeStore(key, r.data)
+    return r.data
+  })
   cache.set(key, { at: Date.now(), promise })
   promise.catch(() => cache.delete(key))
   return promise
@@ -330,7 +371,7 @@ export async function getAuthorStats(authorId, opts) {
  * most-read book. Open Library can't sort authors by readers directly.
  */
 export async function getMostReadAuthors(limit = 24, { exclude = [] } = {}, opts) {
-  const data = await cachedGet('/search.json', { q: '*:*', sort: 'readinglog', limit: 200, fields: 'author_key,author_name' }, opts)
+  const data = await cachedGet('/search.json', { q: 'readinglog_count:[100 TO *]', sort: 'readinglog', limit: 200, fields: 'author_key,author_name' }, opts)
   const skip = new Set(exclude)
   const ids = []
   for (const doc of data.docs || []) {

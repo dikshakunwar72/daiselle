@@ -15,7 +15,18 @@ import { FILTER_LANGUAGES, languageName } from '@/utils/languages'
 import { PAGE_MESSAGES } from '@/utils/literaryMessages'
 import { formatNumber } from '@/utils/format'
 import { cx } from '@/utils/cx'
-import { GENRES, MOODS, PAGE_SIZE, SHELVES, SORTS, readParams, toSearchParams } from './discoverOptions'
+import {
+  BROWSE_MIN_RATINGS,
+  BROWSE_MIN_READERS,
+  GENRES,
+  MOODS,
+  PAGE_SIZE,
+  SHELVES,
+  SORTS,
+  isBrowseAll,
+  readParams,
+  toSearchParams,
+} from './discoverOptions'
 
 /* Open Library serves deep pages slowly; 40 pages is ~1,000 books per search. */
 const MAX_PAGES = 40
@@ -229,7 +240,7 @@ export default function DiscoverPage() {
 
         {state.seriesRequested && (
           <p className="mt-6 rounded-2xl border border-dashed border-line-strong px-4 py-3 text-sm text-ink-soft">
-            Browsing by series isn’t available from Open Library yet, so here is the whole catalogue instead.
+            Browsing by series isn’t available from Open Library yet, so here are widely read books instead.
           </p>
         )}
         {state.shelf?.note && <p className="mt-6 text-sm text-ink-soft">{state.shelf.note}</p>}
@@ -243,6 +254,13 @@ export default function DiscoverPage() {
                   : `${formatNumber(result.data.total)} ${result.data.total === 1 ? 'book' : 'books'}`
                 : 'Searching the garden…'}
             </h2>
+            {isBrowseAll(state) && (
+              <p className="mt-1 text-sm text-ink-soft">
+                {state.sort === 'rating'
+                  ? `Books with at least ${BROWSE_MIN_RATINGS} reader ratings on Open Library. Search or pick a genre to explore the whole catalogue.`
+                  : `Books on at least ${BROWSE_MIN_READERS} Open Library reading lists. Search or pick a genre to explore the whole catalogue.`}
+              </p>
+            )}
             {active.length > 0 && (
               <ul className="mt-3 flex flex-wrap gap-2" aria-label="Active filters">
                 {active.map((a) => (

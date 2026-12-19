@@ -58,6 +58,18 @@ export const SORTS = [
 export const PAGE_SIZE = 24
 const RECENT_YEARS = 3
 
+/*
+ * Sorting all of Open Library (40+ million works) takes it 4 to 11 seconds.
+ * When nothing narrows the search, Discover browses only books that readers
+ * actually shelve or rate. The top results are the same, and it answers in
+ * about a second. The heading says which books are being browsed.
+ */
+export const BROWSE_MIN_READERS = 100
+export const BROWSE_MIN_RATINGS = 25
+
+/** True when no search word, genre, mood, subject or shelf narrows the results. */
+export const isBrowseAll = (state) => !(state.q || state.genre || state.mood || state.subject || state.shelf)
+
 /** Read Discover's state from the URL. Old links (?filter=, ?collection=) still work. */
 export function readParams(sp) {
   const genre = GENRES.find((g) => g.slug === sp.get('genre')) || null
@@ -99,6 +111,9 @@ export function toSearchParams(state) {
   let { from, to } = state
   if (state.sort === 'recent' && from == null) from = new Date().getFullYear() - RECENT_YEARS
   if (from != null || to != null) parts.push(`first_publish_year:[${from ?? '*'} TO ${to ?? '*'}]`)
+
+  if (isBrowseAll(state))
+    parts.push(state.sort === 'rating' ? `ratings_count:[${BROWSE_MIN_RATINGS} TO *]` : `readinglog_count:[${BROWSE_MIN_READERS} TO *]`)
 
   const sort = SORTS.find((s) => s.value === state.sort)
   const params = {
