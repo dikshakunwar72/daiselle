@@ -1,0 +1,712 @@
+{
+"source": "Wikidata",
+"query": "Works with an Open Library work id (P648), grouped by country of origin (P495) and its ISO 3166-1 numeric code (P299)",
+"retrieved": "2026-12-19",
+"countries": [
+{
+"iso": "840",
+"name": "United States",
+"books": 14556
+},
+{
+"iso": "826",
+"name": "United Kingdom",
+"books": 4189
+},
+{
+"iso": "250",
+"name": "France",
+"books": 3077
+},
+{
+"iso": "392",
+"name": "Japan",
+"books": 1405
+},
+{
+"iso": "276",
+"name": "Germany",
+"books": 1038
+},
+{
+"iso": "124",
+"name": "Canada",
+"books": 759
+},
+{
+"iso": "380",
+"name": "Italy",
+"books": 706
+},
+{
+"iso": "036",
+"name": "Australia",
+"books": 542
+},
+{
+"iso": "566",
+"name": "Nigeria",
+"books": 487
+},
+{
+"iso": "724",
+"name": "Spain",
+"books": 485
+},
+{
+"iso": "356",
+"name": "India",
+"books": 195
+},
+{
+"iso": "752",
+"name": "Sweden",
+"books": 175
+},
+{
+"iso": "152",
+"name": "Chile",
+"books": 163
+},
+{
+"iso": "056",
+"name": "Belgium",
+"books": 131
+},
+{
+"iso": "360",
+"name": "Indonesia",
+"books": 121
+},
+{
+"iso": "616",
+"name": "Poland",
+"books": 118
+},
+{
+"iso": "076",
+"name": "Brazil",
+"books": 110
+},
+{
+"iso": "032",
+"name": "Argentina",
+"books": 106
+},
+{
+"iso": "643",
+"name": "Russia",
+"books": 97
+},
+{
+"iso": "246",
+"name": "Finland",
+"books": 91
+},
+{
+"iso": "372",
+"name": "Republic of Ireland",
+"books": 89
+},
+{
+"iso": "710",
+"name": "South Africa",
+"books": 87
+},
+{
+"iso": "040",
+"name": "Austria",
+"books": 85
+},
+{
+"iso": "158",
+"name": "Taiwan",
+"books": 75
+},
+{
+"iso": "578",
+"name": "Norway",
+"books": 71
+},
+{
+"iso": "484",
+"name": "Mexico",
+"books": 69
+},
+{
+"iso": "756",
+"name": "Switzerland",
+"books": 66
+},
+{
+"iso": "208",
+"name": "Denmark",
+"books": 61
+},
+{
+"iso": "156",
+"name": "People's Republic of China",
+"books": 61
+},
+{
+"iso": "810",
+"name": "Soviet Union",
+"books": 51
+},
+{
+"iso": "288",
+"name": "Ghana",
+"books": 50
+},
+{
+"iso": "376",
+"name": "Israel",
+"books": 48
+},
+{
+"iso": "554",
+"name": "New Zealand",
+"books": 48
+},
+{
+"iso": "620",
+"name": "Portugal",
+"books": 39
+},
+{
+"iso": "170",
+"name": "Colombia",
+"books": 36
+},
+{
+"iso": "120",
+"name": "Cameroon",
+"books": 34
+},
+{
+"iso": "818",
+"name": "Egypt",
+"books": 33
+},
+{
+"iso": "604",
+"name": "Peru",
+"books": 32
+},
+{
+"iso": "792",
+"name": "Turkey",
+"books": 30
+},
+{
+"iso": "410",
+"name": "South Korea",
+"books": 30
+},
+{
+"iso": "348",
+"name": "Hungary",
+"books": 28
+},
+{
+"iso": "608",
+"name": "Philippines",
+"books": 22
+},
+{
+"iso": "200",
+"name": "Czechoslovakia",
+"books": 22
+},
+{
+"iso": "404",
+"name": "Kenya",
+"books": 21
+},
+{
+"iso": "642",
+"name": "Romania",
+"books": 20
+},
+{
+"iso": "858",
+"name": "Uruguay",
+"books": 19
+},
+{
+"iso": "716",
+"name": "Zimbabwe",
+"books": 19
+},
+{
+"iso": "504",
+"name": "Morocco",
+"books": 19
+},
+{
+"iso": "688",
+"name": "Serbia",
+"books": 18
+},
+{
+"iso": "008",
+"name": "Albania",
+"books": 18
+},
+{
+"iso": "050",
+"name": "Bangladesh",
+"books": 18
+},
+{
+"iso": "192",
+"name": "Cuba",
+"books": 17
+},
+{
+"iso": "804",
+"name": "Ukraine",
+"books": 17
+},
+{
+"iso": "528",
+"name": "Kingdom of the Netherlands",
+"books": 17
+},
+{
+"iso": "218",
+"name": "Ecuador",
+"books": 15
+},
+{
+"iso": "352",
+"name": "Iceland",
+"books": 13
+},
+{
+"iso": "384",
+"name": "Ivory Coast",
+"books": 13
+},
+{
+"iso": "364",
+"name": "Iran",
+"books": 12
+},
+{
+"iso": "702",
+"name": "Singapore",
+"books": 11
+},
+{
+"iso": "278",
+"name": "East Germany",
+"books": 11
+},
+{
+"iso": "203",
+"name": "Czech Republic",
+"books": 11
+},
+{
+"iso": "686",
+"name": "Senegal",
+"books": 10
+},
+{
+"iso": "524",
+"name": "Nepal",
+"books": 10
+},
+{
+"iso": "051",
+"name": "Armenia",
+"books": 10
+},
+{
+"iso": "178",
+"name": "Republic of the Congo",
+"books": 10
+},
+{
+"iso": "344",
+"name": "Hong Kong",
+"books": 10
+},
+{
+"iso": "586",
+"name": "Pakistan",
+"books": 10
+},
+{
+"iso": "300",
+"name": "Greece",
+"books": 9
+},
+{
+"iso": "834",
+"name": "Tanzania",
+"books": 8
+},
+{
+"iso": "894",
+"name": "Zambia",
+"books": 7
+},
+{
+"iso": "705",
+"name": "Slovenia",
+"books": 7
+},
+{
+"iso": "442",
+"name": "Luxembourg",
+"books": 6
+},
+{
+"iso": "862",
+"name": "Venezuela",
+"books": 6
+},
+{
+"iso": "324",
+"name": "Guinea",
+"books": 6
+},
+{
+"iso": "800",
+"name": "Uganda",
+"books": 6
+},
+{
+"iso": "112",
+"name": "Belarus",
+"books": 6
+},
+{
+"iso": "458",
+"name": "Malaysia",
+"books": 5
+},
+{
+"iso": "706",
+"name": "Somalia",
+"books": 5
+},
+{
+"iso": "012",
+"name": "Algeria",
+"books": 5
+},
+{
+"iso": "768",
+"name": "Togo",
+"books": 5
+},
+{
+"iso": "703",
+"name": "Slovakia",
+"books": 4
+},
+{
+"iso": "233",
+"name": "Estonia",
+"books": 4
+},
+{
+"iso": "562",
+"name": "Niger",
+"books": 4
+},
+{
+"iso": "191",
+"name": "Croatia",
+"books": 4
+},
+{
+"iso": "336",
+"name": "Vatican City",
+"books": 4
+},
+{
+"iso": "332",
+"name": "Haiti",
+"books": 4
+},
+{
+"iso": "188",
+"name": "Costa Rica",
+"books": 4
+},
+{
+"iso": "466",
+"name": "Mali",
+"books": 4
+},
+{
+"iso": "760",
+"name": "Syria",
+"books": 4
+},
+{
+"iso": "231",
+"name": "Ethiopia",
+"books": 3
+},
+{
+"iso": "682",
+"name": "Saudi Arabia",
+"books": 3
+},
+{
+"iso": "180",
+"name": "Democratic Republic of the Congo",
+"books": 3
+},
+{
+"iso": "100",
+"name": "Bulgaria",
+"books": 3
+},
+{
+"iso": "388",
+"name": "Jamaica",
+"books": 3
+},
+{
+"iso": "320",
+"name": "Guatemala",
+"books": 3
+},
+{
+"iso": "422",
+"name": "Lebanon",
+"books": 3
+},
+{
+"iso": "807",
+"name": "North Macedonia",
+"books": 3
+},
+{
+"iso": "268",
+"name": "Georgia",
+"books": 3
+},
+{
+"iso": "508",
+"name": "Mozambique",
+"books": 3
+},
+{
+"iso": "890",
+"name": "Socialist Federal Republic of Yugoslavia",
+"books": 3
+},
+{
+"iso": "600",
+"name": "Paraguay",
+"books": 3
+},
+{
+"iso": "068",
+"name": "Bolivia",
+"books": 3
+},
+{
+"iso": "558",
+"name": "Nicaragua",
+"books": 3
+},
+{
+"iso": "764",
+"name": "Thailand",
+"books": 3
+},
+{
+"iso": "004",
+"name": "Afghanistan",
+"books": 3
+},
+{
+"iso": "470",
+"name": "Malta",
+"books": 2
+},
+{
+"iso": "340",
+"name": "Honduras",
+"books": 2
+},
+{
+"iso": "140",
+"name": "Central African Republic",
+"books": 2
+},
+{
+"iso": "729",
+"name": "Sudan",
+"books": 2
+},
+{
+"iso": "275",
+"name": "Palestine",
+"books": 2
+},
+{
+"iso": "144",
+"name": "Sri Lanka",
+"books": 2
+},
+{
+"iso": "070",
+"name": "Bosnia and Herzegovina",
+"books": 2
+},
+{
+"iso": "440",
+"name": "Lithuania",
+"books": 1
+},
+{
+"iso": "492",
+"name": "Monaco",
+"books": 1
+},
+{
+"iso": "499",
+"name": "Montenegro",
+"books": 1
+},
+{
+"iso": "148",
+"name": "Chad",
+"books": 1
+},
+{
+"iso": "776",
+"name": "Tonga",
+"books": 1
+},
+{
+"iso": "414",
+"name": "Kuwait",
+"books": 1
+},
+{
+"iso": "417",
+"name": "Kyrgyzstan",
+"books": 1
+},
+{
+"iso": "624",
+"name": "Guinea-Bissau",
+"books": 1
+},
+{
+"iso": "368",
+"name": "Iraq",
+"books": 1
+},
+{
+"iso": "788",
+"name": "Tunisia",
+"books": 1
+},
+{
+"iso": "732",
+"name": "Western Sahara",
+"books": 1
+},
+{
+"iso": "430",
+"name": "Liberia",
+"books": 1
+},
+{
+"iso": "312",
+"name": "Guadeloupe",
+"books": 1
+},
+{
+"iso": "010",
+"name": "Antarctica",
+"books": 1
+},
+{
+"iso": "780",
+"name": "Trinidad and Tobago",
+"books": 1
+},
+{
+"iso": "222",
+"name": "El Salvador",
+"books": 1
+},
+{
+"iso": "784",
+"name": "United Arab Emirates",
+"books": 1
+},
+{
+"iso": "398",
+"name": "Kazakhstan",
+"books": 1
+},
+{
+"iso": "084",
+"name": "Belize",
+"books": 1
+},
+{
+"iso": "266",
+"name": "Gabon",
+"books": 1
+},
+{
+"iso": "132",
+"name": "Cape Verde",
+"books": 1
+},
+{
+"iso": "434",
+"name": "Libya",
+"books": 1
+},
+{
+"iso": "480",
+"name": "Mauritius",
+"books": 1
+},
+{
+"iso": "446",
+"name": "Macau",
+"books": 1
+},
+{
+"iso": "887",
+"name": "Yemen",
+"books": 1
+},
+{
+"iso": "704",
+"name": "Vietnam",
+"books": 1
+},
+{
+"iso": "024",
+"name": "Angola",
+"books": 1
+},
+{
+"iso": "072",
+"name": "Botswana",
+"books": 1
+},
+{
+"iso": "891",
+"name": "Serbia and Montenegro",
+"books": 1
+}
+]
+}

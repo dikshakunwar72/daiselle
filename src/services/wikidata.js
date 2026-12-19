@@ -322,3 +322,34 @@ export async function getCharacter({ id, name }, { signal } = {}) {
     }
   })
 }
+
+/* ------------------------------------------------------------- world map */
+
+/**
+ * The best-known books from one country of origin (Wikidata P495), found by
+ * its ISO 3166-1 numeric code, that also have an Open Library work id.
+ * Encyclopedias and dictionaries are left out.
+ */
+export async function getCountryBooks(isoNumeric, { limit = 12, signal } = {}) {
+  if (!/^\d{3}$/.test(isoNumeric || '')) return []
+  const rows = await query(
+    `SELECT ?w (SAMPLE(?wl) AS ?title) (SAMPLE(?olid) AS ?olid) (MAX(?sl) AS ?links) (SAMPLE(?al) AS ?author) (MIN(?y) AS ?year) WHERE {
+       ?c wdt:P299 "${isoNumeric}".
+       ?w wdt:P495 ?c; wdt:P648 ?olid; wikibase:sitelinks ?sl. FILTER(STRENDS(?olid, "W"))
+       MINUS { ?w wdt:P31 wd:Q5292 } MINUS { ?w wdt:P31 wd:Q23622 }
+       ?w rdfs:label ?wl FILTER(LANG(?wl) = "en")
+       OPTIONAL { ?w wdt:P50 ?a. ?a rdfs:label ?al FILTER(LANG(?al) = "en") }
+       OPTIONAL { ?w wdt:P577 ?d. BIND(YEAR(?d) AS ?y) }
+     } GROUP BY ?w ORDER BY DESC(?links) LIMIT ${Number(limit)}`,
+    { signal },
+  )
+  return rows.map((b) => ({
+    id: qid(val(b, 'w')),
+    url: val(b, 'w'),
+    title: val(b, 'title'),
+    olid: val(b, 'olid'),
+    author: val(b, 'author'),
+    year: val(b, 'year') ? Number(val(b, 'year')) : null,
+    wikipedias: Number(val(b, 'links')) || 0,
+  }))
+}

@@ -30,6 +30,14 @@
 
   /* — Interface — */
   --primary: #526b59;          /* forest: buttons, links, nav */
+  /* charts: one green hue, light to dark (map steps 1-5 = more books) */
+  --chart-bar: #6c8f66;
+  --map-none: #e9e3d4;
+  --map-1: #d2e0c6;
+  --map-2: #bfd2b3;
+  --map-3: #96b38c;
+  --map-4: #6c8f66;
+  --map-5: #46684a;
   --primary-hover: #435a4a;
   --primary-ink: #fff9ef;      /* text on primary */
   --primary-soft: #c5d2bd;     /* sage: chips, selected states */
@@ -86,6 +94,14 @@
   --line-strong: #46564b;
 
   --primary: #a9bfa2;
+  /* dark mode keeps the same hue; more books = lighter, so it stands out from the dark ground */
+  --chart-bar: #98b590;
+  --map-none: #232d27;
+  --map-1: #3d5545;
+  --map-2: #4d6a52;
+  --map-3: #6f8f6d;
+  --map-4: #98b590;
+  --map-5: #c4dbb9;
   --primary-hover: #bccfb5;
   --primary-ink: #1c2620;
   --primary-soft: #3e5145;

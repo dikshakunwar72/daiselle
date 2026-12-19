@@ -441,3 +441,42 @@ export async function getCharacterCompany(name, opts) {
     places: tally('place'),
   }
 }
+
+/* --------------------------------------------------------------- subjects */
+
+/* Names Open Library stored with broken encoding (replacement or lone surrogate characters). */
+const BROKEN_TEXT = /[\uFFFD\uD800-\uDFFF]/
+
+/**
+ * Everything Open Library's subjects API knows about a subject: how many
+ * works carry it, related subjects, places, times, its most prolific
+ * authors, languages and how many works were first published each year.
+ * key: e.g. "fantasy", "science_fiction"
+ */
+export async function getSubject(key, opts) {
+  const d = await cachedGet(`/subjects/${encodeURIComponent(key)}.json`, { details: 'true', limit: 0 }, opts)
+  const named = (list = []) => list.filter((x) => x?.name && !BROKEN_TEXT.test(x.name))
+  const thisYear = new Date().getFullYear()
+  return {
+    key,
+    name: d.name,
+    workCount: d.work_count ?? 0,
+    subjects: named(d.subjects),
+    places: named(d.places),
+    times: named(d.times),
+    people: named(d.people),
+    authors: named(d.authors).map((a) => ({ id: workId(a.key), name: a.name, count: a.count })),
+    languages: (d.languages || []).filter((l) => l?.key || l?.name).map((l) => ({ code: workId(l.key || l.name), count: l.count })),
+    // years after this one are cataloguing mistakes or announced editions
+    history: (d.publishing_history || [])
+      .filter(([year, count]) => year >= 1500 && year <= thisYear && count > 0)
+      .map(([year, count]) => ({ year, count })),
+    url: `${OPEN_LIBRARY_SOURCE.url}/subjects/${key}`,
+  }
+}
+
+/** Just the number of works carrying a subject (a light request, for directory tiles). */
+export async function getSubjectCount(key, opts) {
+  const d = await cachedGet(`/subjects/${encodeURIComponent(key)}.json`, { limit: 0 }, opts)
+  return d.work_count ?? null
+}

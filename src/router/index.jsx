@@ -3,13 +3,19 @@ import RootLayout from '@/layouts/RootLayout'
 import HomePage from '@/pages/Home/HomePage'
 import DesignSystemPage from '@/pages/DesignSystem/DesignSystemPage'
 import NotFoundPage from '@/pages/NotFound/NotFoundPage'
-import PlaceholderPage, { GenrePlaceholderPage } from '@/pages/Placeholder/PlaceholderPage'
+import PlaceholderPage from '@/pages/Placeholder/PlaceholderPage'
 import DiscoverPage from '@/pages/Discover/DiscoverPage'
 import BookPage from '@/pages/Book/BookPage'
 import AuthorsPage from '@/pages/Authors/AuthorsPage'
 import AuthorPage from '@/pages/Authors/AuthorPage'
 import CharactersPage from '@/pages/Characters/CharactersPage'
 import CharacterPage from '@/pages/Characters/CharacterPage'
+import GenresPage from '@/pages/Genres/GenresPage'
+import GenrePage from '@/pages/Genres/GenrePage'
+import BiographiesPage from '@/pages/Biographies/BiographiesPage'
+import MotivationPage from '@/pages/Motivation/MotivationPage'
+import CollectionsPage from '@/pages/Collections/CollectionsPage'
+import CollectionPage from '@/pages/Collections/CollectionPage'
 import { PAGE_MESSAGES as M } from '@/utils/literaryMessages'
 
 /** Builds a placeholder route component; each one is replaced as its step is built. */
@@ -33,13 +39,14 @@ export const router = createBrowserRouter([
       { path: 'authors/:id', Component: AuthorPage },
       { path: 'characters', Component: CharactersPage },
       { path: 'characters/:name', Component: CharacterPage },
-      { path: 'genres', Component: soon({ title: 'Genres', eyebrow: 'Every season of the garden', message: M.genres, flower: 'lavender', step: 6 }) },
-      { path: 'genres/:slug', Component: GenrePlaceholderPage },
-      { path: 'biographies', Component: soon({ title: 'Biographies & Real Lives', eyebrow: 'True stories', message: M.biographies, flower: 'lily', step: 6 }) },
-      { path: 'motivation', Component: soon({ title: 'Motivation & Personal Growth', eyebrow: 'Your next chapter', message: M.motivation, flower: 'sunflower', step: 6 }) },
-      { path: 'collections', Component: soon({ title: 'Curated Collections', eyebrow: 'Collections', message: M.collections, flower: 'daisy', step: 6 }) },
-      { path: 'collections/:key', Component: soon({ title: 'Collection', eyebrow: 'Curated collection', crumbs: [{ label: 'Collections', to: '/collections' }, { label: 'Collection' }], message: M.collections, flower: 'daisy', step: 6 }) },
-      { path: 'world-map', Component: soon({ title: 'Literary World Map', eyebrow: 'Countries & languages', message: M.worldMap, flower: 'lavender', step: 6 }) },
+      { path: 'genres', Component: GenresPage },
+      { path: 'genres/:slug', Component: GenrePage },
+      { path: 'biographies', Component: BiographiesPage },
+      { path: 'motivation', Component: MotivationPage },
+      { path: 'collections', Component: CollectionsPage },
+      { path: 'collections/:key', Component: CollectionPage },
+      // the map and its country outlines load only when the page is opened
+      { path: 'world-map', lazy: async () => ({ Component: (await import('@/pages/WorldMap/WorldMapPage')).default }) },
       { path: 'adaptations', Component: soon({ title: 'Book-to-Screen Adaptations', eyebrow: 'Adaptations', message: M.adaptations, flower: 'tulip', step: 7 }) },
       { path: 'adaptations/upcoming', Component: soon({ title: 'Upcoming Adaptations', eyebrow: 'Coming to screens', crumbs: [{ label: 'Adaptations', to: '/adaptations' }, { label: 'Upcoming' }], message: M.upcoming, flower: 'lily', step: 7 }) },
       { path: 'adaptations/compare', Component: soon({ title: 'Book vs. Screen', eyebrow: 'Comparisons', crumbs: [{ label: 'Adaptations', to: '/adaptations' }, { label: 'Book vs. screen' }], message: M.comparison, flower: 'daisy', step: 7 }) },
