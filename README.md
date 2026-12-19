@@ -14,18 +14,26 @@ React 19 · Vite · Tailwind CSS v4 · React Router · Zustand · Axios
 
 The Django REST Framework + PostgreSQL + JWT backend comes later.
 
+## Folders
+
+```
+frontend/   the React website (everything you see)
+backend/    the Django REST API (planned)
+```
+
 ## Getting started
 
 ```bash
+cd frontend
 npm install
 cp .env.example .env   # optional for now
 npm run dev
 ```
 
-## Project structure
+## Frontend structure
 
 ```
-src/
+frontend/src/
   assets/            static images
   components/
     botanical/       the five flowers, logo, floral divider
@@ -42,7 +50,7 @@ src/
 
 ## Design tokens
 
-All colours are CSS variables in `src/styles/index.css` that switch between light and dark themes. Use the semantic Tailwind utilities (`bg-surface`, `text-heading`, `text-ink-soft`, `border-line`, `bg-primary`, `bg-lavender`…), not raw hex values, so every component works in both themes automatically.
+All colours are CSS variables in `frontend/src/styles/index.css` that switch between light and dark themes. Use the semantic Tailwind utilities (`bg-surface`, `text-heading`, `text-ink-soft`, `border-line`, `bg-primary`, `bg-lavender`…), not raw hex values, so every component works in both themes automatically.
 
 ## Data integrity
 
