@@ -18,6 +18,13 @@ const BookSpine = ({ x, y, w, h, fill, band = 'rgb(0 0 0 / 0.1)' }) => (
   </g>
 )
 
+/** Opens a flower on page load, one after another by `order`. */
+const Bloom = ({ order, origin, children }) => (
+  <g className="animate-bloom" style={{ transformOrigin: origin, animationDelay: `${0.5 + order * 0.28}s`, animationDuration: '1.2s' }}>
+    {children}
+  </g>
+)
+
 /**
  * The homepage hero illustration: an open book on a small stack, with
  * DAISELLE's five flowers growing out of its pages. Every colour follows the theme.
@@ -48,8 +55,16 @@ export default function HeroBouquet({ className }) {
       <Leaf x={340} y={300} rotate={-42} scale={0.65} fill="var(--fl-stem)" />
 
       {/* flowers with their own stems, tucked into the book */}
-      <Lavender x={118} y={238} size={108} />
-      <Tulip x={168} y={246} size={98} />
+      <Bloom order={0} origin="172px 346px">
+        <g className="animate-sway-slow" style={{ transformOrigin: '172px 346px', animationDelay: '-3s' }}>
+          <Lavender x={118} y={238} size={108} />
+        </g>
+      </Bloom>
+      <Bloom order={1} origin="217px 344px">
+        <g className="animate-sway" style={{ transformOrigin: '217px 344px', animationDelay: '-1s' }}>
+          <Tulip x={168} y={246} size={98} />
+        </g>
+      </Bloom>
 
       {/* the open book */}
       <g stroke="var(--line-strong)" strokeWidth="2" strokeLinejoin="round">
@@ -66,40 +81,30 @@ export default function HeroBouquet({ className }) {
       {/* ribbon bookmark */}
       <path d="M318 360 L318 404 L326 396 L334 404 L334 356" fill="var(--tulip)" />
 
-      {/* flower heads: similar sizes, a gentle arc */}
-      <g className="animate-sway-slow" style={{ transformOrigin: '294px 300px' }}>
-        <Sunflower x={242} y={144} size={104} />
-      </g>
-      <g className="animate-sway" style={{ transformOrigin: '374px 320px', animationDelay: '-2s' }}>
-        <Lily x={338} y={218} size={78} />
-      </g>
-      <g className="animate-sway" style={{ transformOrigin: '426px 340px', animationDelay: '-4s' }}>
-        <Daisy x={402} y={296} size={50} />
-      </g>
-      <Daisy x={226} y={282} size={38} />
+      {/* flower heads: they bloom open one by one, then sway in a light breeze */}
+      <Bloom order={2} origin="245px 301px">
+        <g className="animate-sway" style={{ transformOrigin: '245px 320px', animationDelay: '-5s' }}>
+          <Daisy x={226} y={282} size={38} />
+        </g>
+      </Bloom>
+      <Bloom order={3} origin="294px 196px">
+        <g className="animate-sway-slow" style={{ transformOrigin: '294px 300px' }}>
+          {/* the sunflower head slowly turns a little, as if following the sun */}
+          <g className="animate-turn-soft" style={{ transformOrigin: '294px 196px', animationDelay: '-2s' }}>
+            <Sunflower x={242} y={144} size={104} />
+          </g>
+        </g>
+      </Bloom>
+      <Bloom order={4} origin="377px 257px">
+        <g className="animate-sway" style={{ transformOrigin: '374px 320px', animationDelay: '-2s' }}>
+          <Lily x={338} y={218} size={78} />
+        </g>
+      </Bloom>
+      <Bloom order={5} origin="427px 321px">
+        <g className="animate-sway" style={{ transformOrigin: '426px 340px', animationDelay: '-4s' }}>
+          <Daisy x={402} y={296} size={50} />
+        </g>
+      </Bloom>
     </svg>
-  )
-}
-
-/** A few petals drifting down across a section. Purely decorative. */
-export function DriftingPetals({ count = 7 }) {
-  const colors = ['var(--tulip)', 'var(--lavender)', 'var(--butter)', 'var(--fl-daisy-petal)', 'var(--peach)']
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => (
-        <svg
-          key={i}
-          viewBox="0 0 20 12"
-          className="absolute top-0 w-4 animate-drift motion-reduce:hidden"
-          style={{
-            left: `${(i * 37 + 8) % 92}%`,
-            animationDelay: `${i * -2.1}s`,
-            animationDuration: `${12 + (i % 4) * 3}s`,
-          }}
-        >
-          <ellipse cx="10" cy="6" rx="9" ry="4.5" fill={colors[i % colors.length]} stroke="var(--fl-line)" strokeOpacity="0.25" />
-        </svg>
-      ))}
-    </div>
   )
 }

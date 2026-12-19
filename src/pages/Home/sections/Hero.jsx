@@ -1,5 +1,4 @@
 import { Link } from 'react-router'
-import { DriftingPetals } from '@/components/botanical/HeroBouquet'
 import FloralDivider from '@/components/botanical/FloralDivider'
 import SearchBar from '@/components/common/SearchBar'
 import Button from '@/components/common/Button'
@@ -18,7 +17,6 @@ const QUICK = [
 export default function Hero() {
   return (
     <section className="relative overflow-hidden" aria-labelledby="hero-title">
-      <DriftingPetals count={8} />
       <div className="container-garden relative grid items-center gap-10 pt-10 pb-14 md:pt-16 lg:grid-cols-[1fr_1fr] lg:gap-6 lg:pb-20">
         <div className="max-w-2xl">
           <p className="eyebrow">A worldwide literary encyclopedia</p>

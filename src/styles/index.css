@@ -175,11 +175,36 @@
   --ease-petal: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-sway: sway 6s ease-in-out infinite;
-  --animate-sway-slow: sway 9s ease-in-out infinite;
+  --animate-sway-slow: sway 8s ease-in-out infinite;
   --animate-bloom: bloom 0.7s var(--ease-petal) both;
   --animate-drift: drift 14s linear infinite;
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
   --animate-float: float 7s ease-in-out infinite;
+  --animate-grow-in: grow-in 1.4s var(--ease-petal) both;
+  --animate-rise-in: rise-in 1s var(--ease-petal) both;
+  --animate-turn-soft: turn-soft 8s ease-in-out infinite;
+  --animate-shimmer-soft: shimmer-soft 6s ease-in-out infinite;
+  --animate-ring-glow: ring-glow 9s linear infinite;
+
+  @keyframes grow-in {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes turn-soft {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+  @keyframes shimmer-soft {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+  @keyframes ring-glow {
+    to { stroke-dashoffset: -1571; }
+  }
 
   @keyframes sway {
     0%, 100% { transform: rotate(-2.5deg); }
@@ -351,3 +376,98 @@
 
 /* Lock page scroll while any dialog is open. */
 html:has(dialog[open]) { overflow: hidden; }
+
+/* ==========================================================================
+   GARDEN MOTION (site-wide)
+   ========================================================================== */
+
+/* Falling petals: a fixed layer behind the page content, never clickable. */
+.petal-fall {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  translate: calc(var(--mx, 0) * -12px) calc(var(--my, 0) * -8px);
+  transition: translate 1.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.petal {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: petal-fall var(--fall) linear var(--delay) infinite;
+}
+.petal-sway {
+  will-change: transform;
+  animation: petal-sway var(--sway) ease-in-out infinite alternate;
+}
+.petal-tumble {
+  display: block;
+  will-change: transform;
+  animation: petal-tumble var(--tumble) linear infinite;
+}
+@keyframes petal-fall {
+  0% { transform: translate3d(0, -6vh, 0); opacity: 0; }
+  8% { opacity: var(--o); }
+  92% { opacity: var(--o); }
+  100% { transform: translate3d(var(--drift), 106vh, 0); opacity: 0; }
+}
+@keyframes petal-sway {
+  from { transform: translateX(calc(var(--amp) * -1)); }
+  to { transform: translateX(var(--amp)); }
+}
+@keyframes petal-tumble {
+  from { transform: rotate3d(1, 0.6, 0.3, 0deg); }
+  to { transform: rotate3d(1, 0.6, 0.3, 360deg); }
+}
+
+/* Mouse parallax depth (see useParallax). Uses `translate`, so it stacks with
+   any transform animation on the same element. */
+.depth-1,
+.depth-2,
+.depth-3 {
+  transition: translate 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.depth-1 { translate: calc(var(--mx, 0) * 4px) calc(var(--my, 0) * 3px); }
+.depth-2 { translate: calc(var(--mx, 0) * 8px) calc(var(--my, 0) * 6px); }
+.depth-3 { translate: calc(var(--mx, 0) * 13px) calc(var(--my, 0) * 9px); }
+
+/* Sections fading and sliding in on scroll (see useSectionReveal). */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 1s ease-in-out, transform 1.2s var(--ease-petal);
+}
+.reveal.reveal-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Words in the hero rings: a warm glow on hover. */
+.ring-word {
+  cursor: default;
+  transition: fill 0.4s ease, filter 0.4s ease;
+}
+.ring-word-hot {
+  fill: var(--heading);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--fl-sun-back) 90%, transparent))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--fl-sun-petal) 70%, transparent));
+}
+
+/* The featured line under the wreath: lifts and brightens on hover. */
+.featured-line {
+  opacity: 0.92;
+  transition: opacity 0.6s ease, translate 0.6s var(--ease-petal);
+}
+.featured-line:hover {
+  opacity: 1;
+  translate: 0 -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal-fall { display: none; }
+  .depth-1, .depth-2, .depth-3 { translate: none; }
+  .reveal { opacity: 1; transform: none; }
+  .featured-line:hover { translate: none; }
+}
