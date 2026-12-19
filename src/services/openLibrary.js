@@ -162,3 +162,110 @@ export async function getWorkRatings(workKey, { signal } = {}) {
     verifiedAt: new Date().toISOString(),
   }
 }
+
+/* ------------------------------------------------------------- book page */
+
+/** Extra fields for one work's summary on the book page. */
+const DETAIL_FIELDS = [
+  SEARCH_FIELDS,
+  'subtitle',
+  'language',
+  'number_of_pages_median',
+  'want_to_read_count',
+  'currently_reading_count',
+  'already_read_count',
+].join(',')
+
+/** Tidy an Open Library description: drop source footnotes and markdown links. */
+export function cleanDescription(raw) {
+  const text = typeof raw === 'string' ? raw : raw?.value
+  if (!text) return null
+  return (
+    text
+      .replace(/\r\n?/g, '\n')
+      .split(/\n\s*(?:-{3,}|\*{3,}|_{3,})\s*(?:\n|$)/)[0] // footnotes and "Contains" lists follow a rule
+      .replace(/\*\*([^*]+)\*\*/g, '$1') // **bold** → bold
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') // [text](url) → text
+      .replace(/\[([^\]]+)\]\[\d+\]/g, '$1') // [text][1] → text
+      .replace(/^\s*\[\d+\]:.*$/gm, '') // [1]: https://…
+      .replace(/\(\s*\[?source\]?[^)]*\)/gi, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim() || null
+  )
+}
+
+/** An edition id (…M) → its work id (…W), or null. */
+export async function getWorkIdForEdition(editionId, opts) {
+  const data = await cachedGet(`/books/${editionId}.json`, {}, opts)
+  const key = data?.works?.[0]?.key
+  return key ? workId(key) : null
+}
+
+/**
+ * Everything Open Library knows about one work, for the book page.
+ * Values Open Library doesn't have stay null or empty.
+ */
+export async function getWork(id, opts) {
+  const key = `/works/${id}`
+  const [work, search] = await Promise.all([
+    cachedGet(`${key}.json`, {}, opts),
+    cachedGet('/search.json', { q: `key:${key}`, fields: DETAIL_FIELDS, limit: 1 }, opts).catch(() => null),
+  ])
+  if (work?.type?.key === '/type/redirect' && work.location) {
+    return { redirectTo: workId(work.location) }
+  }
+  const doc = search?.docs?.[0] || null
+  const base = doc ? normalizeWork(doc) : { id, key, authors: [], authorKeys: [], rating: null }
+  const authorKeys = base.authorKeys.length
+    ? base.authorKeys
+    : (work.authors || []).map((a) => workId(a.author?.key || a.key || '')).filter(Boolean)
+  return {
+    ...base,
+    id,
+    key,
+    title: work.title || base.title,
+    subtitle: work.subtitle || doc?.subtitle || null,
+    authorKeys,
+    description: cleanDescription(work.description),
+    coverId: (work.covers || []).find((c) => c > 0) ?? base.coverId ?? null,
+    // the earliest edition year from search is more reliable than the work's own field
+    year: base.year ?? (Number.parseInt(work.first_publish_date, 10) || null),
+    pagesMedian: doc?.number_of_pages_median ?? null,
+    languages: doc?.language || [],
+    subjects: work.subjects || [],
+    people: work.subject_people || [],
+    places: work.subject_places || [],
+    times: work.subject_times || [],
+    links: (work.links || []).filter((l) => l?.url && l?.title),
+    shelves: doc
+      ? {
+          wantToRead: doc.want_to_read_count ?? null,
+          reading: doc.currently_reading_count ?? null,
+          read: doc.already_read_count ?? null,
+        }
+      : null,
+    url: `${OPEN_LIBRARY_SOURCE.url}${key}`,
+  }
+}
+
+/** Editions of a work that have real publication details, newest first. */
+export async function getWorkEditions(id, limit = 8, opts) {
+  const data = await cachedGet(`/works/${id}/editions.json`, { limit: 60 }, opts)
+  const editions = (data.entries || [])
+    .filter((e) => e.publish_date && (e.publishers?.length || e.number_of_pages))
+    .map((e) => ({
+      id: workId(e.key),
+      title: e.title,
+      publisher: e.publishers?.[0] || null,
+      date: e.publish_date,
+      year: Number.parseInt(String(e.publish_date).match(/\d{4}/)?.[0], 10) || null,
+      pages: e.number_of_pages || null,
+      languages: (e.languages || []).map((l) => workId(l.key)),
+      isbn: e.isbn_13?.[0] || e.isbn_10?.[0] || null,
+      format: e.physical_format || null,
+      coverId: (e.covers || []).find((c) => c > 0) ?? null,
+      url: `${OPEN_LIBRARY_SOURCE.url}${e.key}`,
+    }))
+    .sort((a, b) => (b.year ?? 0) - (a.year ?? 0))
+  return { total: data.size ?? editions.length, editions: editions.slice(0, limit) }
+}

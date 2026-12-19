@@ -5,9 +5,10 @@ import { cx } from '@/utils/cx'
 /**
  * A book cover at a fixed 2:3 ratio (object-cover, never stretched).
  * When there's no cover, or the image fails, it shows a clearly labelled
- * "No cover available" card, never an invented cover.
+ * "No cover available" card, never an invented cover. `compact` (for tiny
+ * thumbnails) shows just a daisy, labelled for screen readers.
  */
-export default function BookCover({ src, title, author, className, loading = 'lazy', sizes }) {
+export default function BookCover({ src, title, author, className, loading = 'lazy', sizes, compact = false }) {
   const [failed, setFailed] = useState(false)
   const showImage = src && !failed
 
@@ -28,6 +29,10 @@ export default function BookCover({ src, title, author, className, loading = 'la
           onError={() => setFailed(true)}
           className="size-full object-cover"
         />
+      ) : compact ? (
+        <div className="grid size-full place-items-center bg-gradient-to-b from-primary-wash to-sunken" role="img" aria-label="No cover available">
+          <Daisy size={18} className="opacity-80" />
+        </div>
       ) : (
         <div className="flex size-full flex-col items-center justify-between bg-gradient-to-b from-primary-wash to-sunken p-3 text-center">
           <span className="text-[0.62rem] font-semibold tracking-[0.18em] text-ink-faint uppercase">No cover available</span>

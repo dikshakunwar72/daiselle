@@ -4,6 +4,8 @@ import HomePage from '@/pages/Home/HomePage'
 import DesignSystemPage from '@/pages/DesignSystem/DesignSystemPage'
 import NotFoundPage from '@/pages/NotFound/NotFoundPage'
 import PlaceholderPage, { GenrePlaceholderPage } from '@/pages/Placeholder/PlaceholderPage'
+import DiscoverPage from '@/pages/Discover/DiscoverPage'
+import BookPage from '@/pages/Book/BookPage'
 import { PAGE_MESSAGES as M } from '@/utils/literaryMessages'
 
 /** Builds a placeholder route component; each one is replaced as its step is built. */
@@ -19,10 +21,10 @@ export const router = createBrowserRouter([
       { index: true, Component: HomePage },
       { path: 'design-system', Component: DesignSystemPage },
 
-      { path: 'discover', Component: soon({ title: 'Discover Books', eyebrow: 'Discover', message: M.discover, flower: 'sunflower', step: 4 }) },
-      { path: 'discover/mood', Component: soon({ title: 'Bloom Mood Finder', eyebrow: 'Discover', crumbs: [{ label: 'Discover', to: '/discover' }, { label: 'Mood finder' }], message: 'Tell us how your heart feels; the garden will choose a path.', flower: 'tulip', step: 4 }) },
-      { path: 'books', Component: soon({ title: 'Books', eyebrow: 'The library', message: M.discover, flower: 'daisy', step: 4 }) },
-      { path: 'books/:id', Component: soon({ title: 'Book details', eyebrow: 'Book', crumbs: [{ label: 'Books', to: '/books' }, { label: 'Book' }], message: M.bookDetail, flower: 'lily', step: 4 }) },
+      { path: 'discover', Component: DiscoverPage },
+      { path: 'discover/mood', Component: DiscoverPage },
+      { path: 'books', Component: DiscoverPage },
+      { path: 'books/:id', Component: BookPage },
       { path: 'authors', Component: soon({ title: 'Authors', eyebrow: 'The minds behind the worlds', message: M.authors, flower: 'sunflower', step: 5 }) },
       { path: 'authors/:id', Component: soon({ title: 'Author profile', eyebrow: 'Author', crumbs: [{ label: 'Authors', to: '/authors' }, { label: 'Profile' }], message: M.authors, flower: 'sunflower', step: 5 }) },
       { path: 'characters', Component: soon({ title: 'Characters', eyebrow: 'Fictional people', message: M.characters, flower: 'tulip', step: 5 }) },
