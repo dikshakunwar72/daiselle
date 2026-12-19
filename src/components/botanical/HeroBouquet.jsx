@@ -24,29 +24,26 @@ const BookSpine = ({ x, y, w, h, fill, band = 'rgb(0 0 0 / 0.1)' }) => (
  */
 export default function HeroBouquet({ className }) {
   return (
-    <svg viewBox="0 0 580 520" className={className} role="img" aria-labelledby="hero-art-title">
+    <svg viewBox="60 70 460 440" className={className} role="img" aria-labelledby="hero-art-title">
       <title id="hero-art-title">
         An open book on a stack of books, with a sunflower, a tulip, lavender, a lily and daisies growing from its pages
       </title>
 
-      {/* soft sun & moon behind the bouquet */}
-      <circle cx="300" cy="230" r="205" fill="var(--butter)" opacity="0.45" />
-      <circle cx="430" cy="120" r="70" fill="var(--lavender)" opacity="0.45" />
-      <circle cx="140" cy="150" r="46" fill="var(--tulip)" opacity="0.35" />
+      {/* one soft sun behind the bouquet, with a delicate dotted ring */}
+      <circle cx="290" cy="290" r="178" fill="var(--butter)" className="opacity-40 dark:opacity-[0.12]" />
+      <circle cx="290" cy="290" r="206" fill="none" stroke="var(--line-strong)" strokeWidth="1.5" strokeDasharray="1 9" strokeLinecap="round" />
 
-      {/* sparkles */}
+      {/* two quiet sparkles */}
       {[
-        [96, 92, 1],
-        [500, 250, 0.8],
-        [470, 40, 0.7],
-        [60, 300, 0.6],
+        [118, 168, 0.75],
+        [470, 196, 0.6],
       ].map(([x, y, s]) => (
         <path
           key={`${x}${y}`}
           d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5Z"
           transform={`translate(${x} ${y}) scale(${s})`}
           fill="var(--plum)"
-          opacity="0.8"
+          opacity="0.7"
         />
       ))}
 
@@ -57,20 +54,18 @@ export default function HeroBouquet({ className }) {
       <BookSpine x={160} y={362} w={280} h={36} fill="var(--peach)" />
 
       {/* stems behind the open book */}
-      <g stroke="var(--fl-stem)" strokeWidth="4" fill="none" strokeLinecap="round">
-        <path d="M292 352 C290 290 300 240 300 196" />
-        <path d="M304 352 C320 300 360 270 392 250" />
-        <path d="M312 352 C350 330 400 322 436 312" />
-        <path d="M282 352 C270 320 258 300 252 288" />
+      <g stroke="var(--fl-stem)" strokeWidth="3" fill="none" strokeLinecap="round">
+        <path d="M292 352 C290 300 294 260 294 226" />
+        <path d="M302 352 C318 318 344 290 374 268" />
+        <path d="M310 352 C344 340 392 334 424 322" />
+        <path d="M284 352 C272 330 258 314 246 302" />
       </g>
-      <Leaf x={296} y={268} rotate={-28} />
-      <Leaf x={300} y={300} rotate={200} scale={0.9} />
-      <Leaf x={350} y={286} rotate={-40} scale={0.8} />
-      <Leaf x={404} y={322} rotate={10} scale={0.7} fill="var(--fl-stem)" />
+      <Leaf x={293} y={292} rotate={-32} scale={0.85} />
+      <Leaf x={340} y={300} rotate={-42} scale={0.65} fill="var(--fl-stem)" />
 
       {/* flowers with their own stems, tucked into the book */}
-      <Lavender x={92} y={196} size={136} />
-      <Tulip x={150} y={202} size={124} />
+      <Lavender x={118} y={238} size={108} />
+      <Tulip x={168} y={246} size={98} />
 
       {/* the open book */}
       <g stroke="var(--line-strong)" strokeWidth="2" strokeLinejoin="round">
@@ -87,17 +82,17 @@ export default function HeroBouquet({ className }) {
       {/* ribbon bookmark */}
       <path d="M318 360 L318 404 L326 396 L334 404 L334 356" fill="var(--tulip)" />
 
-      {/* flower heads */}
-      <g className="animate-sway-slow" style={{ transformOrigin: '300px 200px' }}>
-        <Sunflower x={222} y={70} size={156} />
+      {/* flower heads: similar sizes, a gentle arc */}
+      <g className="animate-sway-slow" style={{ transformOrigin: '294px 300px' }}>
+        <Sunflower x={242} y={144} size={104} />
       </g>
-      <g className="animate-sway" style={{ transformOrigin: '392px 250px', animationDelay: '-2s' }}>
-        <Lily x={340} y={190} size={110} />
+      <g className="animate-sway" style={{ transformOrigin: '374px 320px', animationDelay: '-2s' }}>
+        <Lily x={338} y={218} size={78} />
       </g>
-      <g className="animate-sway" style={{ transformOrigin: '436px 312px', animationDelay: '-4s' }}>
-        <Daisy x={404} y={278} size={68} />
+      <g className="animate-sway" style={{ transformOrigin: '426px 340px', animationDelay: '-4s' }}>
+        <Daisy x={402} y={296} size={50} />
       </g>
-      <Daisy x={226} y={262} size={50} />
+      <Daisy x={226} y={282} size={38} />
     </svg>
   )
 }
