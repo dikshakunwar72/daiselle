@@ -52,7 +52,7 @@ export default function Logo({ size = 44, compact = false, emblemOnly = false, c
       <LogoEmblem size={size} />
       {!emblemOnly && (
         <span className="flex flex-col leading-none">
-          <span className="font-display text-[1.6rem] font-semibold tracking-[0.22em] text-heading">
+          <span className="font-display text-[1.3rem] font-semibold tracking-[0.18em] text-heading sm:text-[1.6rem] sm:tracking-[0.22em]">
             DAISELLE
           </span>
           {!compact && (

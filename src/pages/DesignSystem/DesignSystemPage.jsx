@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Logo, { LogoEmblem } from '@/components/botanical/Logo'
 import FloralDivider from '@/components/botanical/FloralDivider'
 import { FLOWERS } from '@/components/botanical/Flowers'
-import ThemeToggle from '@/components/common/ThemeToggle'
+import ComponentGallery from './ComponentGallery'
 import { useThemeStore } from '@/store/themeStore'
 import { PAGE_MESSAGES, BRAND_LINE } from '@/utils/literaryMessages'
 
@@ -56,27 +56,13 @@ function SectionHeading({ eyebrow, title, intro }) {
 }
 
 export default function DesignSystemPage() {
-  const theme = useThemeStore((s) => s.theme)
   const values = useTokenValues(ALL_TOKENS)
 
   return (
-    <div className="pb-24">
-      {/* Temporary top bar: the real navbar arrives in Step 2 */}
-      <div className="border-b border-line bg-surface/70 backdrop-blur-sm">
-        <div className="container-garden flex items-center justify-between py-3">
-          <Logo size={46} />
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-ink-faint sm:inline">
-              {theme === 'dark' ? 'Night garden' : 'Morning garden'}
-            </span>
-            <ThemeToggle />
-          </div>
-        </div>
-      </div>
-
+    <div className="pb-8">
       {/* Intro */}
       <section className="container-garden pt-16 pb-12 text-center md:pt-24">
-        <p className="eyebrow">Step 1 · Foundation</p>
+        <p className="eyebrow">Design system · Foundation & components</p>
         <h1 className="mx-auto mt-4 max-w-3xl text-5xl md:text-7xl">The seeds of the garden</h1>
         <p className="mx-auto mt-5 max-w-xl font-literary text-xl text-ink-soft md:text-2xl">
           “{PAGE_MESSAGES.designSystem}”
@@ -212,37 +198,14 @@ export default function DesignSystemPage() {
         </div>
       </section>
 
-      {/* Buttons & chips (full components arrive in Step 2) */}
-      <section className="container-garden py-12" aria-labelledby="ui-title">
+      {/* Components */}
+      <section className="container-garden py-12" aria-labelledby="components-title">
         <SectionHeading
-          eyebrow="Interface preview"
-          title={<span id="ui-title">Buttons & chips</span>}
-          intro="A first look. In Step 2 these become reusable components."
+          eyebrow="Interface"
+          title={<span id="components-title">Shared components</span>}
+          intro="The pieces every page is built from, shown in their real states."
         />
-        <div className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-8 shadow-soft">
-          <button className="rounded-full bg-primary px-6 py-3 font-medium text-primary-ink shadow-soft transition duration-300 ease-petal hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-lift">
-            Discover Books
-          </button>
-          <button className="rounded-full border border-line-strong bg-surface px-6 py-3 font-medium text-heading transition duration-300 ease-petal hover:-translate-y-0.5 hover:bg-primary-wash">
-            Explore the Literary World
-          </button>
-          <button className="rounded-full px-5 py-3 font-medium text-heading underline-offset-4 hover:underline">
-            View all →
-          </button>
-          <span className="mx-2 hidden h-8 w-px bg-line sm:block" aria-hidden="true" />
-          {['Fantasy', 'Romance', 'Mystery', 'Poetry', 'Biography'].map((g, i) => (
-            <span
-              key={g}
-              className="rounded-full px-3.5 py-1.5 text-sm font-medium text-charcoal"
-              style={{ background: `var(--${['lavender', 'tulip', 'sage', 'butter', 'peach'][i]})` }}
-            >
-              {g}
-            </span>
-          ))}
-          <span className="rounded-full border border-dashed border-line-strong px-3.5 py-1.5 text-sm text-ink-faint">
-            Rating: Not available
-          </span>
-        </div>
+        <ComponentGallery />
       </section>
 
       <footer className="container-garden pt-12 text-center">
