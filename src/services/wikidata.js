@@ -353,3 +353,75 @@ export async function getCountryBooks(isoNumeric, { limit = 12, signal } = {}) {
     wikipedias: Number(val(b, 'links')) || 0,
   }))
 }
+
+/* ------------------------------------------------------------ adaptations */
+
+/**
+ * Everything Wikidata lists for one film or series based on a book: when it
+ * came out, who made it and acted in it, where it is from, what it won, and
+ * the books it adapts (with their Open Library ids).
+ */
+export async function getAdaptation(id, { signal } = {}) {
+  if (!QID.test(id || '')) return null
+  const LISTS = { P57: 'directors', P58: 'writers', P161: 'cast', P495: 'countries', P364: 'languages', P136: 'genres', P166: 'awards' }
+  const [rows, listRows] = await Promise.all([
+    query(
+      `SELECT (SAMPLE(?t) AS ?title) (SAMPLE(?desc) AS ?description) (SAMPLE(?tn) AS ?kind) (MIN(?d) AS ?date) (MAX(?pr) AS ?precision)
+         (SAMPLE(?rt) AS ?runtime) (SAMPLE(?sl) AS ?links) (SAMPLE(?tm) AS ?tmdb) (SAMPLE(?tv) AS ?tmdbTv) (SAMPLE(?imdb) AS ?imdbId)
+         (GROUP_CONCAT(DISTINCT CONCAT(?bt, "~", COALESCE(?olid, ""), "~", COALESCE(?ba, "")); separator="|") AS ?books)
+       WHERE {
+         wd:${id} rdfs:label ?t FILTER(LANG(?t) = "en")
+         wd:${id} wikibase:sitelinks ?sl.
+         OPTIONAL { wd:${id} schema:description ?desc FILTER(LANG(?desc) = "en") }
+         OPTIONAL { wd:${id} wdt:P31 ?ty. ?ty rdfs:label ?tn FILTER(LANG(?tn) = "en") }
+         OPTIONAL { wd:${id} p:P577/psv:P577 [ wikibase:timeValue ?d; wikibase:timePrecision ?pr ] }
+         OPTIONAL { wd:${id} wdt:P2047 ?rt }
+         OPTIONAL { wd:${id} wdt:P4947 ?tm } OPTIONAL { wd:${id} wdt:P4983 ?tv } OPTIONAL { wd:${id} wdt:P345 ?imdb }
+         OPTIONAL {
+           wd:${id} wdt:P144 ?b. ?b rdfs:label ?bt FILTER(LANG(?bt) = "en")
+           OPTIONAL { ?b wdt:P648 ?olid }
+           OPTIONAL { ?b wdt:P50 ?ba0. ?ba0 rdfs:label ?ba FILTER(LANG(?ba) = "en") }
+         }
+       }`,
+      { signal },
+    ),
+    // people, places and awards: one row per property, so lists don't multiply each other
+    query(
+      `SELECT ?p (GROUP_CONCAT(DISTINCT ?vl; separator="|") AS ?vals) WHERE {
+         VALUES ?p { ${Object.keys(LISTS).map((k) => `wdt:${k}`).join(' ')} }
+         wd:${id} ?p ?v. ?v rdfs:label ?vl FILTER(LANG(?vl) = "en")
+       } GROUP BY ?p`,
+      { signal },
+    ),
+  ])
+  const b = rows[0]
+  if (!b || !val(b, 'title')) return null
+  const lists = Object.fromEntries(Object.values(LISTS).map((k) => [k, []]))
+  for (const r of listRows) lists[LISTS[qid(val(r, 'p'))]] = list(val(r, 'vals'))
+  const tmdbId = val(b, 'tmdb') || val(b, 'tmdbTv')
+  const seen = new Set()
+  return {
+    id,
+    url: `https://www.wikidata.org/wiki/${id}`,
+    title: val(b, 'title'),
+    description: val(b, 'description'),
+    kind: val(b, 'kind'),
+    releaseDate: val(b, 'date'),
+    releaseLabel: formatWikidataDate(val(b, 'date'), val(b, 'precision')),
+    year: val(b, 'date') ? new Date(val(b, 'date')).getUTCFullYear() : null,
+    runtime: val(b, 'runtime') ? Math.round(Number(val(b, 'runtime'))) : null,
+    wikipedias: Number(val(b, 'links')) || 0,
+    tmdb: tmdbId ? { type: val(b, 'tmdb') ? 'movie' : 'tv', id: tmdbId } : null,
+    imdb: val(b, 'imdbId'),
+    ...lists,
+    // one entry per book, preferring the row that carries an Open Library id
+    books: list(val(b, 'books'))
+      .map((s) => {
+        const [title, olid, author] = s.split('~')
+        return { title, olid: olid || null, author: author || null }
+      })
+      .sort((x, y) => Number(Boolean(y.olid)) - Number(Boolean(x.olid)))
+      .filter((bk) => (seen.has(bk.title) ? false : seen.add(bk.title))),
+    source: WIKIDATA_SOURCE.name,
+  }
+}

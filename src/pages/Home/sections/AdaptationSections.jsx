@@ -102,7 +102,7 @@ function FilmsBody({ enabled }) {
             </ul>
             <p className="mt-4 text-xs text-[#a8a394]">
               Source: <a href="https://www.wikidata.org" className="underline" target="_blank" rel="noopener noreferrer">Wikidata</a> for
-              film details · book covers from Open Library · film posters arrive with TMDB in a later step.
+              film details · book covers from Open Library.
             </p>
           </>
         )}

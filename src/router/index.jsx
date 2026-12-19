@@ -47,9 +47,11 @@ export const router = createBrowserRouter([
       { path: 'collections/:key', Component: CollectionPage },
       // the map and its country outlines load only when the page is opened
       { path: 'world-map', lazy: async () => ({ Component: (await import('@/pages/WorldMap/WorldMapPage')).default }) },
-      { path: 'adaptations', Component: soon({ title: 'Book-to-Screen Adaptations', eyebrow: 'Adaptations', message: M.adaptations, flower: 'tulip', step: 7 }) },
-      { path: 'adaptations/upcoming', Component: soon({ title: 'Upcoming Adaptations', eyebrow: 'Coming to screens', crumbs: [{ label: 'Adaptations', to: '/adaptations' }, { label: 'Upcoming' }], message: M.upcoming, flower: 'lily', step: 7 }) },
-      { path: 'adaptations/compare', Component: soon({ title: 'Book vs. Screen', eyebrow: 'Comparisons', crumbs: [{ label: 'Adaptations', to: '/adaptations' }, { label: 'Book vs. screen' }], message: M.comparison, flower: 'daisy', step: 7 }) },
+      // adaptation pages load with their data snapshot only when opened
+      { path: 'adaptations', lazy: async () => ({ Component: (await import('@/pages/Adaptations/AdaptationsPage')).default }) },
+      { path: 'adaptations/upcoming', lazy: async () => ({ Component: (await import('@/pages/Adaptations/UpcomingPage')).default }) },
+      { path: 'adaptations/compare', lazy: async () => ({ Component: (await import('@/pages/Adaptations/ComparePage')).default }) },
+      { path: 'adaptations/:id', lazy: async () => ({ Component: (await import('@/pages/Adaptations/AdaptationPage')).default }) },
       { path: 'journal', Component: soon({ title: 'Reading Journal', eyebrow: 'Your garden', message: M.journal, flower: 'lavender', step: 8 }) },
       { path: 'journal/quotes', Component: soon({ title: 'Saved Quotes', eyebrow: 'Reading Journal', crumbs: [{ label: 'Reading Journal', to: '/journal' }, { label: 'Saved quotes' }], message: 'Some sentences are worth pressing between pages, like flowers.', flower: 'tulip', step: 8 }) },
       { path: 'journal/goals', Component: soon({ title: 'Reading Goals', eyebrow: 'Reading Journal', crumbs: [{ label: 'Reading Journal', to: '/journal' }, { label: 'Goals' }], message: 'A goal is just a garden you promise to keep watering.', flower: 'sunflower', step: 8 }) },
