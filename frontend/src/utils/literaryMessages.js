@@ -23,6 +23,8 @@ export const PAGE_MESSAGES = {
   search: 'Looking for a story? Perhaps it has been waiting for you.',
   about: 'A little garden for curious minds and endless stories.',
   contact: 'Every great library grows through the people who love it.',
+  privacy: 'Your reading life is yours alone.',
+  terms: 'A few gentle rules to keep the garden kind.',
   login: 'Welcome back. Your bookmark is exactly where you left it.',
   register: 'Every reader begins with a single page. This is yours.',
   worldMap: 'Every country keeps a library of its own dreams.',

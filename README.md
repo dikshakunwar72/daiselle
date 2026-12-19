@@ -58,9 +58,10 @@ DAISELLE only shows ratings, reviews, covers, cast and release data when they co
 
 | Source | Used for |
 |---|---|
-| Open Library | Books, covers, authors, rating counts |
-| Google Books | Book metadata, average rating and rating count |
-| TMDB *(Step 7, needs a key)* | Screen adaptations, posters, cast |
+| Open Library | Books, covers, authors, subjects, ratings and reading-list counts |
+| Wikidata | Characters, screen adaptations, cast and crew, author facts, countries |
+| Wikimedia Commons | Character pictures |
+| TMDB *(optional, needs a key)* | Film posters, summaries and audience ratings |
 | DAISELLE community | Ratings and reviews from registered users |
 
 Goodreads, StoryGraph and LibraryThing don't offer permitted data access, so they appear only as outbound links.

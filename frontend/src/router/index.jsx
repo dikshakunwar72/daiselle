@@ -3,7 +3,6 @@ import RootLayout from '@/layouts/RootLayout'
 import HomePage from '@/pages/Home/HomePage'
 import DesignSystemPage from '@/pages/DesignSystem/DesignSystemPage'
 import NotFoundPage from '@/pages/NotFound/NotFoundPage'
-import PlaceholderPage from '@/pages/Placeholder/PlaceholderPage'
 import DiscoverPage from '@/pages/Discover/DiscoverPage'
 import BookPage from '@/pages/Book/BookPage'
 import AuthorsPage from '@/pages/Authors/AuthorsPage'
@@ -16,13 +15,6 @@ import BiographiesPage from '@/pages/Biographies/BiographiesPage'
 import MotivationPage from '@/pages/Motivation/MotivationPage'
 import CollectionsPage from '@/pages/Collections/CollectionsPage'
 import CollectionPage from '@/pages/Collections/CollectionPage'
-import { PAGE_MESSAGES as M } from '@/utils/literaryMessages'
-
-/** Builds a placeholder route component; each one is replaced as its step is built. */
-const soon = (props) => {
-  const Page = () => <PlaceholderPage {...props} />
-  return Page
-}
 
 export const router = createBrowserRouter([
   {
@@ -59,11 +51,12 @@ export const router = createBrowserRouter([
       { path: 'favorites', lazy: async () => ({ Component: (await import('@/pages/Journal/FavoritesPage')).default }) },
       { path: 'login', lazy: async () => ({ Component: (await import('@/pages/Auth/LoginPage')).default }) },
       { path: 'register', lazy: async () => ({ Component: (await import('@/pages/Auth/RegisterPage')).default }) },
-      { path: 'search', Component: soon({ title: 'Search', eyebrow: 'Find a story', message: M.search, flower: 'lavender', step: 9 }) },
-      { path: 'about', Component: soon({ title: 'About DAISELLE', eyebrow: 'Our garden', message: M.about, flower: 'daisy', step: 9 }) },
-      { path: 'contact', Component: soon({ title: 'Contact', eyebrow: 'Say hello', message: M.contact, flower: 'lily', step: 9 }) },
-      { path: 'privacy', Component: soon({ title: 'Privacy Policy', eyebrow: 'Legal', message: 'Your reading life is yours alone.', flower: 'lavender', step: 9 }) },
-      { path: 'terms', Component: soon({ title: 'Terms of Use', eyebrow: 'Legal', message: 'A few gentle rules to keep the garden kind.', flower: 'daisy', step: 9 }) },
+      // search and the information pages load only when opened
+      { path: 'search', lazy: async () => ({ Component: (await import('@/pages/Search/SearchPage')).default }) },
+      { path: 'about', lazy: async () => ({ Component: (await import('@/pages/Info/AboutPage')).default }) },
+      { path: 'contact', lazy: async () => ({ Component: (await import('@/pages/Info/ContactPage')).default }) },
+      { path: 'privacy', lazy: async () => ({ Component: (await import('@/pages/Info/PrivacyPage')).default }) },
+      { path: 'terms', lazy: async () => ({ Component: (await import('@/pages/Info/TermsPage')).default }) },
 
       { path: '*', Component: NotFoundPage },
     ],

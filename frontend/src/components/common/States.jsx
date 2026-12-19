@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Daisy, Lily, Tulip, FLOWERS } from '@/components/botanical/Flowers'
+import { Daisy, Tulip, FLOWERS } from '@/components/botanical/Flowers'
 import Button from './Button'
 import { RefreshIcon } from './Icons'
 import { STATE_MESSAGES, randomLoadingMessage } from '@/utils/literaryMessages'
@@ -74,16 +74,6 @@ export function ErrorState({ title = 'A page slipped out', message = STATE_MESSA
           <RefreshIcon size={18} /> Try again
         </Button>
       )}
-    </div>
-  )
-}
-
-/** A small "coming in a later step" note, used by placeholder pages. */
-export function GrowingNotice({ children }) {
-  return (
-    <div className="flex items-center gap-4 rounded-card border border-dashed border-line-strong bg-surface/60 p-5">
-      <Lily size={44} className="shrink-0" />
-      <p className="text-ink-soft">{children}</p>
     </div>
   )
 }
