@@ -179,6 +179,7 @@
   --animate-bloom: bloom 0.7s var(--ease-petal) both;
   --animate-drift: drift 14s linear infinite;
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-float: float 7s ease-in-out infinite;
 
   @keyframes sway {
     0%, 100% { transform: rotate(-2.5deg); }
@@ -193,6 +194,10 @@
     10% { opacity: 0.9; }
     90% { opacity: 0.9; }
     100% { transform: translate3d(60px, 110vh, 0) rotate(320deg); opacity: 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
   }
   @keyframes shimmer {
     0%, 100% { opacity: 0.55; }

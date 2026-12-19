@@ -6,6 +6,7 @@ import Button from '@/components/common/Button'
 import LiteraryMessage from '@/components/common/LiteraryMessage'
 import { ArrowRightIcon, GlobeIcon } from '@/components/common/Icons'
 import { PAGE_MESSAGES } from '@/utils/literaryMessages'
+import { WORLD_WORDS } from './WorldWords'
 
 const QUICK = [
   { label: 'Classics', to: '/collections' },
@@ -18,7 +19,7 @@ export default function Hero() {
   return (
     <section className="relative overflow-hidden" aria-labelledby="hero-title">
       <DriftingPetals count={8} />
-      <div className="container-garden relative grid items-center gap-10 pt-10 pb-14 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-20">
+      <div className="container-garden relative grid items-center gap-10 pt-10 pb-14 md:pt-16 lg:grid-cols-[1fr_1fr] lg:gap-6 lg:pb-20">
         <div className="max-w-2xl">
           <p className="eyebrow">A worldwide literary encyclopedia</p>
           <h1 id="hero-title" className="mt-4 text-[3.1rem] leading-[1.02] sm:text-6xl lg:text-[5.2rem]">
@@ -50,8 +51,29 @@ export default function Hero() {
             </Button>
           </div>
         </div>
-        <div className="relative mx-auto w-full max-w-[17rem] sm:max-w-[20rem] lg:max-w-[23rem]">
-          <HeroBouquet className="w-full drop-shadow-sm" />
+        <div className="relative lg:py-10">
+          <div className="relative z-10 mx-auto w-full max-w-[17rem] sm:max-w-[19rem]">
+            <HeroBouquet className="w-full drop-shadow-sm" />
+          </div>
+          {/* book love in many languages, floating around the bouquet */}
+          <ul aria-label="Book love in many languages" className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-4 lg:absolute lg:inset-0 lg:mt-0 lg:block">
+            {WORLD_WORDS.map((w, i) => (
+              <li
+                key={w.lang}
+                lang={w.lang}
+                dir={w.dir}
+                title={w.meaning}
+                style={{ ...w.pos, animationDelay: `${i * -0.9}s` }}
+                className={`text-center lg:absolute lg:max-w-[11rem] lg:animate-float ${w.nowrap ? 'lg:max-w-none lg:whitespace-nowrap' : ''} ${i > 7 ? 'hidden sm:block' : ''}`}
+              >
+                <span className={`block font-literary leading-snug text-ink-soft ${w.big ? 'text-2xl' : 'text-[1.05rem]'}`}>{w.text}</span>
+                <span className="mt-0.5 block text-[0.62rem] font-semibold tracking-[0.18em] text-ink-faint uppercase">
+                  {w.language}
+                </span>
+                <span className="sr-only" lang="en">{`, meaning: ${w.meaning}`}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
       <div className="container-garden pb-14">

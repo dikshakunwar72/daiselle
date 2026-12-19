@@ -228,10 +228,10 @@ export default function Navbar() {
         <div className="ml-auto flex items-center gap-2 xl:ml-0">
           <Link
             to="/search"
-            className="group flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-3 text-ink-faint shadow-soft transition hover:border-line-strong hover:text-heading 2xl:pr-5"
+            aria-label="Search" className="group flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3 text-ink-faint shadow-soft transition hover:border-line-strong hover:text-heading 2xl:pr-5"
           >
             <SearchIcon size={19} />
-            <span className="sr-only 2xl:not-sr-only 2xl:text-sm">Search the garden</span>
+            <span className="hidden text-sm 2xl:inline" aria-hidden="true">Search</span>
           </Link>
           <ThemeToggle />
           <Link
