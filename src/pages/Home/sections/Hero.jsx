@@ -51,7 +51,7 @@ export default function Hero() {
             </Button>
           </div>
         </div>
-        <div className="relative xl:flex xl:min-h-[47rem] xl:items-center">
+        <div className="relative xl:flex xl:min-h-[49rem] xl:items-center">
           <div className="relative z-10 mx-auto w-full max-w-[17rem] sm:max-w-[18rem] lg:max-w-[16rem] xl:max-w-[17.5rem]">
             <HeroBouquet className="w-full drop-shadow-sm" />
           </div>
@@ -70,10 +70,10 @@ export default function Hero() {
                   animationDelay: `${i * -0.9}s`,
                   animationDuration: `${7 + (i % 4) * 1.5}s`,
                 }}
-                className={`text-center xl:absolute xl:w-max xl:max-w-[8.5rem] xl:[translate:-50%_-50%] xl:[rotate:var(--tilt)] xl:animate-float ${w.nowrap ? 'xl:max-w-none xl:whitespace-nowrap' : ''} ${w.mobile ? '' : 'hidden xl:block'}`}
+                className={`text-center xl:absolute xl:w-max xl:max-w-[7.5rem] xl:[translate:-50%_-50%] xl:[rotate:var(--tilt)] xl:animate-float ${w.nowrap ? 'xl:max-w-none xl:whitespace-nowrap' : ''} ${w.mobile ? '' : 'hidden xl:block'}`}
               >
-                <span className={`block font-literary leading-snug text-ink-soft ${w.big ? 'text-2xl' : 'text-[0.95rem]'}`}>{w.text}</span>
-                <span className="mt-0.5 block text-[0.62rem] font-semibold tracking-[0.18em] text-ink-faint uppercase">
+                <span className={`block font-literary leading-snug text-ink-soft ${w.big ? 'text-2xl xl:text-xl' : 'text-[0.95rem] xl:text-[0.82rem]'}`}>{w.text}</span>
+                <span className="mt-0.5 block text-[0.62rem] font-semibold tracking-[0.18em] xl:text-[0.55rem] xl:tracking-[0.16em] text-ink-faint uppercase">
                   {w.language}
                 </span>
                 <span className="sr-only" lang="en">{`, meaning: ${w.meaning}`}</span>
