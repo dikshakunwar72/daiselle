@@ -3,7 +3,8 @@ import { Dialog } from '@/components/common/Dialog'
 import Logo from '@/components/botanical/Logo'
 import FloralDivider from '@/components/botanical/FloralDivider'
 import ThemeToggle from '@/components/common/ThemeToggle'
-import { ChevronDownIcon, CloseIcon, SearchIcon, UserIcon } from '@/components/common/Icons'
+import AccountLink from './AccountLink'
+import { ChevronDownIcon, CloseIcon, SearchIcon } from '@/components/common/Icons'
 import { NAV_ITEMS, GENRE_LINKS } from '@/utils/navigation'
 import { useThemeStore } from '@/store/themeStore'
 import { cx } from '@/utils/cx'
@@ -95,13 +96,7 @@ export default function MobileNav({ open, onClose }) {
             <span className="text-sm text-ink-soft">{theme === 'dark' ? 'Night garden' : 'Morning garden'}</span>
             <ThemeToggle />
           </div>
-          <Link
-            to="/login"
-            onClick={onClose}
-            className="flex h-12 items-center justify-center gap-2 rounded-full bg-primary font-medium text-primary-ink"
-          >
-            <UserIcon size={19} /> Sign in or join
-          </Link>
+          <AccountLink block onNavigate={onClose} />
           <FloralDivider size={14} className="pt-2" />
         </div>
       </div>

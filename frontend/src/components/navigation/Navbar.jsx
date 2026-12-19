@@ -3,8 +3,9 @@ import { Link, NavLink, useLocation } from 'react-router'
 import Logo from '@/components/botanical/Logo'
 import { Lavender, Sunflower, Tulip } from '@/components/botanical/Flowers'
 import ThemeToggle from '@/components/common/ThemeToggle'
-import { ChevronDownIcon, MenuIcon, SearchIcon, UserIcon, ArrowRightIcon } from '@/components/common/Icons'
+import { ChevronDownIcon, MenuIcon, SearchIcon, ArrowRightIcon } from '@/components/common/Icons'
 import MobileNav from './MobileNav'
+import AccountLink from './AccountLink'
 import { NAV_ITEMS, GENRE_LINKS, isItemActive } from '@/utils/navigation'
 import { PAGE_MESSAGES } from '@/utils/literaryMessages'
 import { cx } from '@/utils/cx'
@@ -234,12 +235,7 @@ export default function Navbar() {
             <span className="hidden text-sm 2xl:inline" aria-hidden="true">Search</span>
           </Link>
           <ThemeToggle />
-          <Link
-            to="/login"
-            className="hidden h-11 items-center gap-2 whitespace-nowrap rounded-full bg-primary pr-4 pl-3 text-sm font-medium text-primary-ink shadow-soft transition hover:bg-primary-hover sm:inline-flex"
-          >
-            <UserIcon size={19} /> Sign in
-          </Link>
+          <AccountLink className="hidden sm:inline-flex" />
           <button
             type="button"
             onClick={() => setMobileOpen(true)}

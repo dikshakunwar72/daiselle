@@ -151,7 +151,7 @@ export default function ComponentGallery() {
         <Panel title="Your rating (DAISELLE members)">
           <StarInput value={myRating} onChange={setMyRating} />
           <p className="mt-4 text-sm text-ink-faint">
-            Preview only. Nothing is saved until accounts exist in Step 8.
+            Preview only. Nothing here is saved.
           </p>
         </Panel>
         <Panel title="Dialogs & toasts">
@@ -161,7 +161,7 @@ export default function ComponentGallery() {
             <Button variant="soft" onClick={() => toast.success('Added to your shelf', 'Pride and Prejudice is now in Want to Read.')}>
               Success toast
             </Button>
-            <Button variant="soft" onClick={() => toast.info('A new chapter', 'Reading journals arrive in Step 8.')}>
+            <Button variant="soft" onClick={() => toast.info('A new chapter', 'Your reading journal is open.')}>
               Info toast
             </Button>
             <Button variant="soft" onClick={() => toast.warning('Spoilers ahead', 'This section reveals the ending.')}>

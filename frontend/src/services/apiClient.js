@@ -2,7 +2,7 @@ import axios from 'axios'
 
 /**
  * Client for DAISELLE's own Django REST API (built in Step 11).
- * JWT access tokens are attached automatically once auth exists (Step 8).
+ * JWT access tokens are attached automatically once the DAISELLE server issues them.
  */
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api',

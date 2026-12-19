@@ -17,6 +17,8 @@ export const PAGE_MESSAGES = {
   comparison: 'The book and the screen are two mirrors held up to the same dream.',
   journal: 'A reader never truly finishes a journey; they carry it into the next story.',
   favorites: 'Some books are read once. Others become a part of us.',
+  quotes: 'Some sentences are worth pressing between pages, like flowers.',
+  goals: 'A goal is just a garden you promise to keep watering.',
   collections: 'Every reader has a universe of their own.',
   search: 'Looking for a story? Perhaps it has been waiting for you.',
   about: 'A little garden for curious minds and endless stories.',

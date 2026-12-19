@@ -7,7 +7,9 @@ import Chip, { NotAvailable } from '@/components/common/Chip'
 import LiteraryMessage from '@/components/common/LiteraryMessage'
 import SectionHeading from '@/components/common/SectionHeading'
 import SourceNote from '@/components/common/SourceNote'
-import { BookmarkIcon, ExternalIcon, FilmIcon } from '@/components/common/Icons'
+import { ExternalIcon, FilmIcon } from '@/components/common/Icons'
+import ShelfControls from '@/components/journal/ShelfControls'
+import BookReviews from '@/components/reviews/BookReviews'
 import { RatingBreakdown, RatingSourceCard, StarRating } from '@/components/common/Rating'
 import { BookGridSkeleton, EmptyState, ErrorState, Skeleton } from '@/components/common/States'
 import { useAsync } from '@/hooks/useAsync'
@@ -23,7 +25,7 @@ import {
   searchBooks,
 } from '@/services/openLibrary'
 import { WIKIDATA_SOURCE, getWorkAdaptations } from '@/services/wikidata'
-import { useShelfStore } from '@/store/shelfStore'
+import { useReviewStore } from '@/store/reviewStore'
 import { toast } from '@/store/toastStore'
 import { languageName } from '@/utils/languages'
 import { PAGE_MESSAGES } from '@/utils/literaryMessages'
@@ -59,29 +61,6 @@ function MetaItem({ label, children }) {
       <dt className="text-xs text-ink-faint">{label}</dt>
       <dd className="mt-0.5 font-medium text-heading">{children ?? <NotAvailable />}</dd>
     </div>
-  )
-}
-
-function SaveToShelf({ book }) {
-  const saved = useShelfStore((s) => Boolean(s.saved[book.id]))
-  const toggleSaved = useShelfStore((s) => s.toggleSaved)
-  return (
-    <button
-      type="button"
-      aria-pressed={saved}
-      onClick={() => {
-        const now = toggleSaved(book)
-        toast[now ? 'success' : 'info'](now ? 'Saved to your shelf' : 'Removed from your shelf', book.title)
-      }}
-      className={cx(
-        'inline-flex h-12 items-center gap-2 rounded-full px-5 font-medium shadow-soft transition duration-300 ease-petal hover:-translate-y-0.5',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
-        saved ? 'bg-primary text-primary-ink' : 'bg-primary text-primary-ink hover:brightness-105',
-      )}
-    >
-      <BookmarkIcon size={18} filled={saved} />
-      {saved ? 'On your shelf' : 'Save to shelf'}
-    </button>
   )
 }
 
@@ -209,7 +188,8 @@ function WorldSection({ book }) {
   )
 }
 
-function RatingsSection({ ratings }) {
+function RatingsSection({ book, ratings }) {
+  const communityCount = useReviewStore((s) => s.reviews.filter((r) => r.bookId === book.id).length)
   return (
     <Section
       id="ratings-title"
@@ -230,13 +210,22 @@ function RatingsSection({ ratings }) {
           </div>
           <article className="flex flex-col rounded-2xl border border-line bg-surface p-5">
             <h3 className="font-sans text-sm font-semibold text-ink-soft">Written reviews</h3>
-            <NotAvailable className="mt-3 self-start" />
+            {communityCount ? (
+              <p className="mt-3 text-heading">
+                {communityCount === 1 ? '1 review' : `${formatNumber(communityCount)} reviews`} from DAISELLE readers, below.
+              </p>
+            ) : (
+              <NotAvailable className="mt-3 self-start" />
+            )}
             <p className="mt-3 text-sm text-ink-soft">
-              Open Library doesn’t publish written reviews. Reviews from DAISELLE readers will appear here once accounts open.
+              Open Library doesn’t publish written reviews, so the reviews here come only from DAISELLE readers.
             </p>
           </article>
         </div>
       )}
+      <div className="mt-10">
+        <BookReviews book={book} />
+      </div>
     </Section>
   )
 }
@@ -465,7 +454,7 @@ function BookView({ book }) {
               </dl>
 
               <div className="mt-8 flex flex-wrap gap-3">
-                <SaveToShelf book={book} />
+                <ShelfControls book={book} />
                 <a
                   href={book.url}
                   target="_blank"
@@ -496,7 +485,7 @@ function BookView({ book }) {
 
       <AboutSection book={book} />
       <WorldSection book={book} />
-      <RatingsSection ratings={ratings} />
+      <RatingsSection book={book} ratings={ratings} />
       <ScreenSection adaptations={adaptations} />
       <EditionsSection book={book} editions={editions} />
       {firstAuthor && (
