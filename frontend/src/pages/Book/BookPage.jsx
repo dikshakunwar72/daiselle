@@ -9,6 +9,7 @@ import SectionHeading from '@/components/common/SectionHeading'
 import SourceNote from '@/components/common/SourceNote'
 import { ExternalIcon, FilmIcon } from '@/components/common/Icons'
 import ShelfControls from '@/components/journal/ShelfControls'
+import { characterPath } from '@/components/characters/characterLinks'
 import BookReviews from '@/components/reviews/BookReviews'
 import { RatingBreakdown, RatingSourceCard, StarRating } from '@/components/common/Rating'
 import { BookGridSkeleton, EmptyState, ErrorState, Skeleton } from '@/components/common/States'
@@ -161,7 +162,7 @@ function AboutSection({ book }) {
 
 function WorldSection({ book }) {
   const groups = [
-    { label: 'Characters', items: book.people, tone: 'tulip', to: (p) => `/characters?name=${encodeURIComponent(p)}` },
+    { label: 'Characters', items: book.people, tone: 'tulip', to: (p) => characterPath(p) },
     { label: 'Places', items: book.places, tone: 'mint' },
     { label: 'Times', items: book.times, tone: 'butter' },
   ].filter((g) => g.items.length)

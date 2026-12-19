@@ -34,12 +34,12 @@ npm run dev
 
 ```
 frontend/src/
-  assets/            static images
   components/
     botanical/       the five flowers, logo, floral divider
     common/          buttons, theme toggle, modals, states…
     navigation/      navbar, drawer, breadcrumbs
-    books/ authors/ characters/ adaptations/ reading/
+    books/ authors/ characters/ adaptations/
+    journal/ reviews/ forms/ subjects/
   pages/             one folder per page
   layouts/           RootLayout (app shell)
   router/            route table

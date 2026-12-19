@@ -378,6 +378,14 @@
 }
 
 .page-enter { animation: page-enter 0.5s var(--ease-petal) both; }
+
+/* top progress bar while a page's code downloads; it only appears after a short pause */
+@keyframes nav-progress {
+  0% { transform: scaleX(0); opacity: 0; }
+  15% { transform: scaleX(0.1); opacity: 1; }
+  100% { transform: scaleX(0.85); opacity: 1; }
+}
+.nav-progress { transform-origin: left; animation: nav-progress 6s cubic-bezier(0.1, 0.6, 0.2, 1) 0.15s both; }
 .panel-in { animation: panel-in 0.28s var(--ease-petal) both; }
 .toast-in { animation: toast-in 0.4s var(--ease-petal) both; }
 

@@ -1,14 +1,20 @@
 import { coverUrl, getWorksByKeys } from '@/services/openLibrary'
 
 /**
- * The adaptations snapshot (Wikidata, see src/data/adaptations.json) is
- * loaded only on the adaptation pages, so the rest of the site stays light.
+ * The adaptations snapshot (Wikidata, see public/data/adaptations.json) is a
+ * plain data file, fetched only on the adaptation pages and search, so the
+ * rest of the site stays light and browsers can cache it on its own.
  */
 let loading = null
 export function loadAdaptations() {
-  loading ||= import('@/data/adaptations.json').then((m) => {
-    const data = m.default
-    return { ...data, adaptations: data.adaptations.filter((a) => a.title && a.book?.olid) }
+  loading ||= fetch('/data/adaptations.json')
+    .then((r) => {
+      if (!r.ok) throw new Error(`Adaptations list unavailable (${r.status})`)
+      return r.json()
+    })
+    .then((data) => ({ ...data, adaptations: data.adaptations.filter((a) => a.title && a.book?.olid) }))
+  loading.catch(() => {
+    loading = null // let the next visit try again
   })
   return loading
 }
