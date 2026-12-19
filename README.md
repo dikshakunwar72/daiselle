@@ -1,0 +1,54 @@
+# DAISELLE
+
+*Where stories bloom, worlds unfold, and every reader belongs.*
+
+A worldwide literary encyclopedia and book-to-screen discovery platform, styled as a secret botanical library guarded by five flowers: daisy, sunflower, lavender, lily and tulip.
+
+## Stack
+
+React 19 · Vite · Tailwind CSS v4 · React Router · Zustand · Axios
+
+The Django REST Framework + PostgreSQL + JWT backend comes later.
+
+## Getting started
+
+```bash
+npm install
+cp .env.example .env   # optional for now
+npm run dev
+```
+
+## Project structure
+
+```
+src/
+  assets/            static images
+  components/
+    botanical/       the five flowers, logo, floral divider
+    common/          buttons, theme toggle, modals, states…
+    navigation/      navbar, drawer, breadcrumbs
+    books/ authors/ characters/ adaptations/ reading/
+  pages/             one folder per page
+  layouts/           RootLayout (app shell)
+  router/            route table
+  services/          Axios clients (Django API, Open Library, …)
+  store/             Zustand stores (theme, auth, journal…)
+  hooks/  utils/  styles/
+```
+
+## Design tokens
+
+All colours are CSS variables in `src/styles/index.css` that switch between light and dark themes. Use the semantic Tailwind utilities (`bg-surface`, `text-heading`, `text-ink-soft`, `border-line`, `bg-primary`, `bg-lavender`…), not raw hex values, so every component works in both themes automatically.
+
+## Data integrity
+
+DAISELLE only shows ratings, reviews, covers, cast and release data when they come from a verified source, and it always names that source. When the data doesn't exist, the UI shows **"Not available"**. Nothing is invented to fill a page.
+
+| Source | Used for |
+|---|---|
+| Open Library | Books, covers, authors, rating counts |
+| Google Books | Book metadata, average rating and rating count |
+| TMDB *(Step 7, needs a key)* | Screen adaptations, posters, cast |
+| DAISELLE community | Ratings and reviews from registered users |
+
+Goodreads, StoryGraph and LibraryThing don't offer permitted data access, so they appear only as outbound links.

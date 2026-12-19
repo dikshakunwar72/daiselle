@@ -1,0 +1,303 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by a `.dark` class on <html> (set by the theme store). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   DAISELLE DESIGN TOKENS
+   Raw palette lives in :root. Semantic tokens switch per theme, so components
+   use `bg-surface`, `text-ink`, `text-heading`... and never hard-code a theme.
+   ========================================================================== */
+
+:root {
+  /* — Brand palette (fixed) — */
+  --palette-cream: #fff9ef;
+  --palette-ivory: #f8f5ee;
+  --palette-forest: #526b59;
+  --palette-charcoal: #393a35;
+
+  /* — Surfaces & text — */
+  --bg: #fff9ef;
+  --bg-alt: #f8f5ee;
+  --surface: #fffdf8;
+  --surface-sunken: #f3efe4;
+  --ink: #393a35;
+  --ink-soft: #5c5d55;
+  --ink-faint: #74756b;
+  --heading: #435a4a;
+  --line: #e7e0cf;
+  --line-strong: #d6cdb7;
+
+  /* — Interface — */
+  --primary: #526b59;          /* forest: buttons, links, nav */
+  --primary-hover: #435a4a;
+  --primary-ink: #fff9ef;      /* text on primary */
+  --primary-soft: #c5d2bd;     /* sage: chips, selected states */
+  --primary-wash: #e6ede1;     /* faint sage tint */
+  --focus: #6f8a76;
+
+  /* — Botanical accents — */
+  --butter: #f5e6a8;
+  --sunflower: #f4d18b;
+  --lavender: #d8c9e8;
+  --plum: #bdaacf;             /* dusty purple */
+  --tulip: #ebc6d0;
+  --peach: #f2cdbb;
+  --sage: #c5d2bd;
+  --mint: #d5e5d6;
+
+  /* — Flower illustration colours — */
+  --fl-line: #8a8f7c;
+  --fl-stem: #7f9a83;
+  --fl-leaf: #a9bfa2;
+  --fl-daisy-petal: #fffdf7;
+  --fl-daisy-heart: #f2c96b;
+  --fl-daisy-dot: #d9a645;
+  --fl-sun-petal: #f4d18b;
+  --fl-sun-back: #e9bd6a;
+  --fl-sun-heart: #8c6a4c;
+  --fl-sun-seed: #6b5038;
+  --fl-lav-bud: #bdaacf;
+  --fl-lav-bud-2: #d8c9e8;
+  --fl-lily-petal: #fffaf3;
+  --fl-lily-blush: #ebc6d0;
+  --fl-lily-stamen: #c98f6a;
+  --fl-tulip-petal: #ebc6d0;
+  --fl-tulip-back: #dca9b7;
+  --fl-tulip-light: #f5dde3;
+
+  --shadow-color: 82 107 89;   /* forest, as rgb triplet for soft shadows */
+  --paper-opacity: 0.35;
+
+  color-scheme: light;
+}
+
+.dark {
+  /* — Deep forest & warm charcoal — */
+  --bg: #1c2620;
+  --bg-alt: #212c25;
+  --surface: #26322b;
+  --surface-sunken: #1a221d;
+  --ink: #f3eee2;
+  --ink-soft: #cfc9ba;
+  --ink-faint: #a8a394;
+  --heading: #e4ead9;
+  --line: #34423a;
+  --line-strong: #46564b;
+
+  --primary: #a9bfa2;
+  --primary-hover: #bccfb5;
+  --primary-ink: #1c2620;
+  --primary-soft: #3e5145;
+  --primary-wash: #2b3830;
+  --focus: #c5d2bd;
+
+  /* muted accents for night reading */
+  --butter: #d9c98a;
+  --sunflower: #d8b572;
+  --lavender: #a796bd;
+  --plum: #9583ab;
+  --tulip: #c99ba8;            /* dusty rose */
+  --peach: #cfa58f;
+  --sage: #8fa588;
+  --mint: #9db5a0;
+
+  --fl-line: #6d7867;
+  --fl-stem: #7f9a83;
+  --fl-leaf: #6f8a70;
+  --fl-daisy-petal: #ece6d6;
+  --fl-daisy-heart: #d8b061;
+  --fl-daisy-dot: #b38a3d;
+  --fl-sun-petal: #d8b572;
+  --fl-sun-back: #b9944f;
+  --fl-sun-heart: #5e4632;
+  --fl-sun-seed: #3f2f22;
+  --fl-lav-bud: #9583ab;
+  --fl-lav-bud-2: #b4a5c9;
+  --fl-lily-petal: #ebe4d6;
+  --fl-lily-blush: #c99ba8;
+  --fl-lily-stamen: #b07c5b;
+  --fl-tulip-petal: #c99ba8;
+  --fl-tulip-back: #ad7f8c;
+  --fl-tulip-light: #dcbcc4;
+
+  --shadow-color: 0 0 0;
+  --paper-opacity: 0.18;
+
+  color-scheme: dark;
+}
+
+/* Expose tokens to Tailwind as utilities (bg-surface, text-heading, border-line, ...). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-heading: var(--heading);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-wash: var(--primary-wash);
+  --color-focus: var(--focus);
+
+  --color-butter: var(--butter);
+  --color-sunflower: var(--sunflower);
+  --color-lavender: var(--lavender);
+  --color-plum: var(--plum);
+  --color-tulip: var(--tulip);
+  --color-peach: var(--peach);
+  --color-sage: var(--sage);
+  --color-mint: var(--mint);
+
+  --color-cream: var(--palette-cream);
+  --color-ivory: var(--palette-ivory);
+  --color-forest: var(--palette-forest);
+  --color-charcoal: var(--palette-charcoal);
+}
+
+@theme {
+  --font-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 1px 2px rgb(var(--shadow-color) / 0.06), 0 4px 14px -4px rgb(var(--shadow-color) / 0.12);
+  --shadow-lift: 0 2px 4px rgb(var(--shadow-color) / 0.06), 0 14px 32px -10px rgb(var(--shadow-color) / 0.22);
+
+  --ease-petal: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-sway: sway 6s ease-in-out infinite;
+  --animate-sway-slow: sway 9s ease-in-out infinite;
+  --animate-bloom: bloom 0.7s var(--ease-petal) both;
+  --animate-drift: drift 14s linear infinite;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-2.5deg); }
+    50% { transform: rotate(2.5deg); }
+  }
+  @keyframes bloom {
+    from { opacity: 0; transform: scale(0.6) rotate(-12deg); }
+    to { opacity: 1; transform: scale(1) rotate(0); }
+  }
+  @keyframes drift {
+    0% { transform: translate3d(0, -10%, 0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.9; }
+    90% { opacity: 0.9; }
+    100% { transform: translate3d(60px, 110vh, 0) rotate(320deg); opacity: 0; }
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    /* Subtle paper grain */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .3 0 0 0 0 .24 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-blend-mode: multiply;
+  }
+  .dark body { background-blend-mode: screen; }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--heading);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background: var(--lavender);
+    color: var(--palette-charcoal);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  img { max-width: 100%; }
+}
+
+/* ==========================================================================
+   SHARED UTILITIES
+   ========================================================================== */
+
+@utility font-literary {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+@utility container-garden {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+/* Smooth colour crossfade only while the theme is switching. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition:
+      background-color 450ms ease,
+      color 450ms ease,
+      border-color 450ms ease,
+      fill 450ms ease,
+      stroke 450ms ease,
+      box-shadow 450ms ease !important;
+  }
+}
+
+/* Respect reduced-motion everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
