@@ -185,6 +185,7 @@ export function cleanDescription(raw) {
       .replace(/\r\n?/g, '\n')
       .split(/\n\s*(?:-{3,}|\*{3,}|_{3,})\s*(?:\n|$)/)[0] // footnotes and "Contains" lists follow a rule
       .replace(/\*\*([^*]+)\*\*/g, '$1') // **bold** → bold
+      .replace(/(^|[\s("'])\*([^*\n]+)\*(?=[\s.,;:!?)"']|$)/g, '$1$2') // *italic* → italic
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') // [text](url) → text
       .replace(/\[([^\]]+)\]\[\d+\]/g, '$1') // [text][1] → text
       .replace(/^\s*\[\d+\]:.*$/gm, '') // [1]: https://…
@@ -268,4 +269,175 @@ export async function getWorkEditions(id, limit = 8, opts) {
     }))
     .sort((a, b) => (b.year ?? 0) - (a.year ?? 0))
   return { total: data.size ?? editions.length, editions: editions.slice(0, limit) }
+}
+
+/* ---------------------------------------------------------------- authors */
+
+/** Keeps ids and names safe inside a Solr query. */
+const quoted = (s = '') => `"${String(s).replace(/["\\]/g, ' ').trim()}"`
+
+/**
+ * An author search document → DAISELLE's author shape. Reader numbers and
+ * ratings are Open Library's own; missing values stay null.
+ */
+export function normalizeAuthorDoc(doc) {
+  const id = workId(doc.key)
+  const count = doc.ratings_count ?? 0
+  return {
+    id,
+    key: `/authors/${id}`,
+    name: doc.name,
+    birthDate: doc.birth_date || null,
+    deathDate: doc.death_date || null,
+    topWork: doc.top_work || null,
+    workCount: doc.work_count ?? null,
+    topSubjects: doc.top_subjects || [],
+    readers: doc.readinglog_count || null,
+    shelves: {
+      wantToRead: doc.want_to_read_count || null,
+      reading: doc.currently_reading_count || null,
+      read: doc.already_read_count || null,
+    },
+    rating: count > 0 && doc.ratings_average
+      ? { source: OPEN_LIBRARY_SOURCE.name, average: doc.ratings_average, scale: 5, count }
+      : null,
+  }
+}
+
+/** Search authors by name. page is 1-based. */
+export async function searchAuthors(q, { page = 1, limit = 24 } = {}, opts) {
+  const data = await cachedGet('/search/authors.json', { q, limit, offset: (page - 1) * limit }, opts)
+  return { total: data.numFound ?? 0, authors: (data.docs || []).map(normalizeAuthorDoc) }
+}
+
+/** Fetch authors by id in one request, keeping the given order. */
+export async function getAuthorsByIds(ids, opts) {
+  if (!ids.length) return []
+  const q = `key:(${ids.map((id) => `/authors/${id}`).join(' OR ')})`
+  const data = await cachedGet('/search/authors.json', { q, limit: ids.length }, opts)
+  const byId = new Map((data.docs || []).map((d) => [workId(d.key), normalizeAuthorDoc(d)]))
+  return ids.map((id) => byId.get(id)).filter(Boolean)
+}
+
+/** Reader numbers, top work and subjects for one author (null if Open Library has none). */
+export async function getAuthorStats(authorId, opts) {
+  const [stats] = await getAuthorsByIds([authorId.replace('/authors/', '')], opts)
+  return stats || null
+}
+
+/**
+ * Authors of the most-read books on Open Library, in order of their
+ * most-read book. Open Library can't sort authors by readers directly.
+ */
+export async function getMostReadAuthors(limit = 24, { exclude = [] } = {}, opts) {
+  const data = await cachedGet('/search.json', { q: '*:*', sort: 'readinglog', limit: 200, fields: 'author_key,author_name' }, opts)
+  const skip = new Set(exclude)
+  const ids = []
+  for (const doc of data.docs || []) {
+    const id = doc.author_key?.[0]
+    if (id && !ids.includes(id) && !skip.has(doc.author_name?.[0])) ids.push(id)
+    if (ids.length >= limit) break
+  }
+  return getAuthorsByIds(ids, opts)
+}
+
+/** An author's full Open Library record, for the profile page. */
+export async function getAuthorProfile(authorId, opts) {
+  const id = authorId.replace('/authors/', '')
+  const a = await cachedGet(`/authors/${id}.json`, {}, opts)
+  if (a?.type?.key === '/type/redirect' && a.location) return { redirectTo: workId(a.location) }
+  const seen = new Set([a.name?.toLowerCase()])
+  const alternateNames = (a.alternate_names || []).filter((n) => {
+    const k = n.toLowerCase()
+    // drop mis-encoded copies (they contain U+FFFD) and repeats
+    // catalogue forms such as "Austen, Jane, 1775-1817" aren't pen names
+    if (!n.trim() || n.includes('\uFFFD') || /[\d()]/.test(n) || seen.has(k)) return false
+    seen.add(k)
+    return true
+  })
+  return {
+    id,
+    key: `/authors/${id}`,
+    name: a.name,
+    fullerName: a.fuller_name && a.fuller_name !== a.name ? a.fuller_name : null,
+    birthDate: a.birth_date || null,
+    deathDate: a.death_date || null,
+    bio: cleanDescription(a.bio),
+    hasPhoto: Array.isArray(a.photos) && a.photos.some((p) => p > 0),
+    alternateNames,
+    links: (a.links || []).filter((l) => l?.url && l?.title),
+    wikipedia: typeof a.wikipedia === 'string' ? a.wikipedia : null,
+    wikidata: /^Q\d+$/.test(a.remote_ids?.wikidata || '') ? a.remote_ids.wikidata : null,
+    url: `${OPEN_LIBRARY_SOURCE.url}/authors/${id}`,
+  }
+}
+
+/** One page of an author's works. sort: readinglog | rating | new | old */
+export function getAuthorWorksPage(authorId, { page = 1, limit = 18, sort = 'readinglog' } = {}, opts) {
+  const id = authorId.replace('/authors/', '')
+  return searchBooks({ q: `author_key:${id}`, sort, limit, page }, opts)
+}
+
+/* ------------------------------------------------------------- characters */
+
+/** Real people are tagged with life dates, e.g. "George Orwell (1903-1950)". */
+const LIFE_DATES = /\(\s*\d{3,4}\s*-/
+const tidyPerson = (p) => p.replace(/\s*\((fictitious|fictional) character\)\s*$/i, '').trim()
+
+/**
+ * Names that Open Library readers tagged as people in books, matching a
+ * search. Most are fictional characters, but the tag can also name real
+ * people a book is about, so the UI labels these as "tagged names".
+ */
+export async function searchCharacterTags(term, opts) {
+  const words = term.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!words.length) return []
+  const q = `person:(${words.map((w) => w.replace(/[^\p{L}\p{N}'-]/gu, '')).filter(Boolean).join(' AND ')})`
+  const data = await cachedGet('/search.json', { q, limit: 100, fields: 'person' }, opts)
+  const counts = new Map()
+  for (const doc of data.docs || []) {
+    for (const name of new Set((doc.person || []).map(tidyPerson))) {
+      const k = name.toLowerCase()
+      if (!name || LIFE_DATES.test(name) || !words.every((w) => k.includes(w))) continue
+      const entry = counts.get(k) || { name, books: 0 }
+      entry.books += 1
+      counts.set(k, entry)
+    }
+  }
+  return [...counts.values()].sort((a, b) => b.books - a.books).slice(0, 24)
+}
+
+/** One page of works tagged with a character. */
+export function getCharacterWorksPage(name, { page = 1, limit = 18 } = {}, opts) {
+  return searchBooks({ q: `person:${quoted(name)}`, sort: 'readinglog', limit, page }, opts)
+}
+
+/**
+ * What else is tagged in the books featuring a character: the people
+ * who share their pages, and the places their stories happen.
+ */
+export async function getCharacterCompany(name, opts) {
+  const data = await cachedGet('/search.json', { q: `person:${quoted(name)}`, sort: 'readinglog', limit: 100, fields: 'key,person,place' }, opts)
+  const self = name.toLowerCase()
+  const tally = (field) => {
+    const counts = new Map()
+    for (const doc of data.docs || []) {
+      for (const raw of new Set(doc[field] || [])) {
+        const v = field === 'person' ? tidyPerson(raw) : raw.trim()
+        const k = v.toLowerCase()
+        if (!v || k === self || (field === 'person' && LIFE_DATES.test(v))) continue
+        const entry = counts.get(k) || { name: v, books: 0 }
+        entry.books += 1
+        counts.set(k, entry)
+      }
+    }
+    // a name tagged on a single book is often noise
+    return [...counts.values()].filter((e) => e.books > 1 || (data.docs || []).length < 4).sort((a, b) => b.books - a.books).slice(0, 16)
+  }
+  return {
+    total: data.numFound ?? 0,
+    workIds: (data.docs || []).map((d) => workId(d.key)),
+    people: tally('person'),
+    places: tally('place'),
+  }
 }

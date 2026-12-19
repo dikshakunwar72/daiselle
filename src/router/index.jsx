@@ -6,6 +6,10 @@ import NotFoundPage from '@/pages/NotFound/NotFoundPage'
 import PlaceholderPage, { GenrePlaceholderPage } from '@/pages/Placeholder/PlaceholderPage'
 import DiscoverPage from '@/pages/Discover/DiscoverPage'
 import BookPage from '@/pages/Book/BookPage'
+import AuthorsPage from '@/pages/Authors/AuthorsPage'
+import AuthorPage from '@/pages/Authors/AuthorPage'
+import CharactersPage from '@/pages/Characters/CharactersPage'
+import CharacterPage from '@/pages/Characters/CharacterPage'
 import { PAGE_MESSAGES as M } from '@/utils/literaryMessages'
 
 /** Builds a placeholder route component; each one is replaced as its step is built. */
@@ -25,9 +29,10 @@ export const router = createBrowserRouter([
       { path: 'discover/mood', Component: DiscoverPage },
       { path: 'books', Component: DiscoverPage },
       { path: 'books/:id', Component: BookPage },
-      { path: 'authors', Component: soon({ title: 'Authors', eyebrow: 'The minds behind the worlds', message: M.authors, flower: 'sunflower', step: 5 }) },
-      { path: 'authors/:id', Component: soon({ title: 'Author profile', eyebrow: 'Author', crumbs: [{ label: 'Authors', to: '/authors' }, { label: 'Profile' }], message: M.authors, flower: 'sunflower', step: 5 }) },
-      { path: 'characters', Component: soon({ title: 'Characters', eyebrow: 'Fictional people', message: M.characters, flower: 'tulip', step: 5 }) },
+      { path: 'authors', Component: AuthorsPage },
+      { path: 'authors/:id', Component: AuthorPage },
+      { path: 'characters', Component: CharactersPage },
+      { path: 'characters/:name', Component: CharacterPage },
       { path: 'genres', Component: soon({ title: 'Genres', eyebrow: 'Every season of the garden', message: M.genres, flower: 'lavender', step: 6 }) },
       { path: 'genres/:slug', Component: GenrePlaceholderPage },
       { path: 'biographies', Component: soon({ title: 'Biographies & Real Lives', eyebrow: 'True stories', message: M.biographies, flower: 'lily', step: 6 }) },
