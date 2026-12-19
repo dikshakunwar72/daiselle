@@ -2,7 +2,11 @@
 
 *Where stories bloom, worlds unfold, and every reader belongs.*
 
-A worldwide literary encyclopedia and book-to-screen discovery platform, styled as a secret botanical library guarded by five flowers: daisy, sunflower, lavender, lily and tulip.
+A full-stack global literary discovery platform: books, authors, fictional characters, verified ratings from named sources, community reviews, book-to-screen adaptations, personal reading collections and progress tracking. Built with React, Django REST Framework and PostgreSQL.
+
+DAISELLE is styled as a secret botanical library guarded by five flowers: daisy, sunflower, lavender, lily and tulip.
+
+> **Status:** in progress. The React frontend is being built step by step. The Django REST Framework + PostgreSQL backend is planned.
 
 ## Stack
 
