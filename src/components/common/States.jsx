@@ -6,8 +6,8 @@ import { STATE_MESSAGES, randomLoadingMessage } from '@/utils/literaryMessages'
 import { cx } from '@/utils/cx'
 
 /** A shimmering placeholder block. */
-export function Skeleton({ className }) {
-  return <div className={cx('animate-shimmer rounded-xl bg-sunken', className)} aria-hidden="true" />
+export function Skeleton({ className, style }) {
+  return <div className={cx('animate-shimmer rounded-xl bg-sunken', className)} style={style} aria-hidden="true" />
 }
 
 /** Placeholder shaped like a book card (2:3 cover + two lines). */

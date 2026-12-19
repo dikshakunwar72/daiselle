@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import RootLayout from '@/layouts/RootLayout'
+import HomePage from '@/pages/Home/HomePage'
 import DesignSystemPage from '@/pages/DesignSystem/DesignSystemPage'
 import NotFoundPage from '@/pages/NotFound/NotFoundPage'
 import PlaceholderPage, { GenrePlaceholderPage } from '@/pages/Placeholder/PlaceholderPage'
@@ -15,8 +16,7 @@ export const router = createBrowserRouter([
   {
     Component: RootLayout,
     children: [
-      // Step 3 replaces the index route with the real homepage.
-      { index: true, Component: DesignSystemPage },
+      { index: true, Component: HomePage },
       { path: 'design-system', Component: DesignSystemPage },
 
       { path: 'discover', Component: soon({ title: 'Discover Books', eyebrow: 'Discover', message: M.discover, flower: 'sunflower', step: 4 }) },
@@ -24,12 +24,14 @@ export const router = createBrowserRouter([
       { path: 'books', Component: soon({ title: 'Books', eyebrow: 'The library', message: M.discover, flower: 'daisy', step: 4 }) },
       { path: 'books/:id', Component: soon({ title: 'Book details', eyebrow: 'Book', crumbs: [{ label: 'Books', to: '/books' }, { label: 'Book' }], message: M.bookDetail, flower: 'lily', step: 4 }) },
       { path: 'authors', Component: soon({ title: 'Authors', eyebrow: 'The minds behind the worlds', message: M.authors, flower: 'sunflower', step: 5 }) },
+      { path: 'authors/:id', Component: soon({ title: 'Author profile', eyebrow: 'Author', crumbs: [{ label: 'Authors', to: '/authors' }, { label: 'Profile' }], message: M.authors, flower: 'sunflower', step: 5 }) },
       { path: 'characters', Component: soon({ title: 'Characters', eyebrow: 'Fictional people', message: M.characters, flower: 'tulip', step: 5 }) },
       { path: 'genres', Component: soon({ title: 'Genres', eyebrow: 'Every season of the garden', message: M.genres, flower: 'lavender', step: 6 }) },
       { path: 'genres/:slug', Component: GenrePlaceholderPage },
       { path: 'biographies', Component: soon({ title: 'Biographies & Real Lives', eyebrow: 'True stories', message: M.biographies, flower: 'lily', step: 6 }) },
       { path: 'motivation', Component: soon({ title: 'Motivation & Personal Growth', eyebrow: 'Your next chapter', message: M.motivation, flower: 'sunflower', step: 6 }) },
       { path: 'collections', Component: soon({ title: 'Curated Collections', eyebrow: 'Collections', message: M.collections, flower: 'daisy', step: 6 }) },
+      { path: 'collections/:key', Component: soon({ title: 'Collection', eyebrow: 'Curated collection', crumbs: [{ label: 'Collections', to: '/collections' }, { label: 'Collection' }], message: M.collections, flower: 'daisy', step: 6 }) },
       { path: 'world-map', Component: soon({ title: 'Literary World Map', eyebrow: 'Countries & languages', message: M.worldMap, flower: 'lavender', step: 6 }) },
       { path: 'adaptations', Component: soon({ title: 'Book-to-Screen Adaptations', eyebrow: 'Adaptations', message: M.adaptations, flower: 'tulip', step: 7 }) },
       { path: 'adaptations/upcoming', Component: soon({ title: 'Upcoming Adaptations', eyebrow: 'Coming to screens', crumbs: [{ label: 'Adaptations', to: '/adaptations' }, { label: 'Upcoming' }], message: M.upcoming, flower: 'lily', step: 7 }) },
