@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+﻿import { Link } from 'react-router'
 import HeroBouquet, { DriftingPetals } from '@/components/botanical/HeroBouquet'
 import FloralDivider from '@/components/botanical/FloralDivider'
 import SearchBar from '@/components/common/SearchBar'
@@ -51,20 +51,26 @@ export default function Hero() {
             </Button>
           </div>
         </div>
-        <div className="relative lg:flex lg:min-h-[38rem] lg:items-center">
+        <div className="relative xl:flex xl:min-h-[47rem] xl:items-center">
           <div className="relative z-10 mx-auto w-full max-w-[17rem] sm:max-w-[18rem] lg:max-w-[16rem] xl:max-w-[17.5rem]">
             <HeroBouquet className="w-full drop-shadow-sm" />
           </div>
           {/* book love in many languages, floating around the bouquet */}
-          <ul aria-label="Book love in many languages" className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-4 lg:absolute lg:inset-0 lg:mt-0 lg:block">
+          <ul aria-label="Book love in many languages" className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-4 xl:absolute xl:inset-0 xl:mt-0 xl:block">
             {WORLD_WORDS.map((w, i) => (
               <li
                 key={w.lang}
                 lang={w.lang}
                 dir={w.dir}
                 title={w.meaning}
-                style={{ ...w.pos, animationDelay: `${i * -0.9}s` }}
-                className={`text-center lg:absolute lg:max-w-[9.5rem] lg:animate-float ${w.nowrap ? 'lg:max-w-none lg:whitespace-nowrap' : ''} ${w.mobile ? '' : 'hidden lg:block'}`}
+                style={{
+                  left: `${w.at.x}%`,
+                  top: `${w.at.y}%`,
+                  '--tilt': `${w.at.r}deg`,
+                  animationDelay: `${i * -0.9}s`,
+                  animationDuration: `${7 + (i % 4) * 1.5}s`,
+                }}
+                className={`text-center xl:absolute xl:w-max xl:max-w-[8.5rem] xl:[translate:-50%_-50%] xl:[rotate:var(--tilt)] xl:animate-float ${w.nowrap ? 'xl:max-w-none xl:whitespace-nowrap' : ''} ${w.mobile ? '' : 'hidden xl:block'}`}
               >
                 <span className={`block font-literary leading-snug text-ink-soft ${w.big ? 'text-2xl' : 'text-[0.95rem]'}`}>{w.text}</span>
                 <span className="mt-0.5 block text-[0.62rem] font-semibold tracking-[0.18em] text-ink-faint uppercase">
