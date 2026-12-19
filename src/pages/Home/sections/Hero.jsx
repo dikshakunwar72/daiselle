@@ -1,12 +1,12 @@
 import { Link } from 'react-router'
-import HeroBouquet, { DriftingPetals } from '@/components/botanical/HeroBouquet'
+import { DriftingPetals } from '@/components/botanical/HeroBouquet'
 import FloralDivider from '@/components/botanical/FloralDivider'
 import SearchBar from '@/components/common/SearchBar'
 import Button from '@/components/common/Button'
 import LiteraryMessage from '@/components/common/LiteraryMessage'
 import { ArrowRightIcon, GlobeIcon } from '@/components/common/Icons'
 import { PAGE_MESSAGES } from '@/utils/literaryMessages'
-import { WORLD_WORDS } from './WorldWords'
+import { FeaturedLine, WordWreath } from './WordWreath'
 
 const QUICK = [
   { label: 'Classics', to: '/collections' },
@@ -51,35 +51,9 @@ export default function Hero() {
             </Button>
           </div>
         </div>
-        <div className="relative xl:flex xl:min-h-[49rem] xl:items-center">
-          <div className="relative z-10 mx-auto w-full max-w-[17rem] sm:max-w-[18rem] lg:max-w-[16rem] xl:max-w-[17.5rem]">
-            <HeroBouquet className="w-full drop-shadow-sm" />
-          </div>
-          {/* book love in many languages, floating around the bouquet */}
-          <ul aria-label="Book love in many languages" className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-4 xl:absolute xl:inset-0 xl:mt-0 xl:block">
-            {WORLD_WORDS.map((w, i) => (
-              <li
-                key={w.lang}
-                lang={w.lang}
-                dir={w.dir}
-                title={w.meaning}
-                style={{
-                  left: `${w.at.x}%`,
-                  top: `${w.at.y}%`,
-                  '--tilt': `${w.at.r}deg`,
-                  animationDelay: `${i * -0.9}s`,
-                  animationDuration: `${7 + (i % 4) * 1.5}s`,
-                }}
-                className={`text-center xl:absolute xl:w-max xl:max-w-[7.5rem] xl:[translate:-50%_-50%] xl:[rotate:var(--tilt)] xl:animate-float ${w.nowrap ? 'xl:max-w-none xl:whitespace-nowrap' : ''} ${w.mobile ? '' : 'hidden xl:block'}`}
-              >
-                <span className={`block font-literary leading-snug text-ink-soft ${w.big ? 'text-2xl xl:text-xl' : 'text-[0.95rem] xl:text-[0.82rem]'}`}>{w.text}</span>
-                <span className="mt-0.5 block text-[0.62rem] font-semibold tracking-[0.18em] xl:text-[0.55rem] xl:tracking-[0.16em] text-ink-faint uppercase">
-                  {w.language}
-                </span>
-                <span className="sr-only" lang="en">{`, meaning: ${w.meaning}`}</span>
-              </li>
-            ))}
-          </ul>
+        <div className="relative">
+          <WordWreath />
+          <FeaturedLine />
         </div>
       </div>
       <div className="container-garden pb-14">
