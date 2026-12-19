@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router'
+import { Link } from 'react-router'
 import HeroBouquet, { DriftingPetals } from '@/components/botanical/HeroBouquet'
 import FloralDivider from '@/components/botanical/FloralDivider'
 import SearchBar from '@/components/common/SearchBar'

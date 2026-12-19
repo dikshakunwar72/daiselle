@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Little lines about books and reading, in the world's languages.
  * Shown in a loose, hand-placed ring around the hero bouquet on large screens.
  * `at` is the centre of each line (x/y as % of the art column) and its tilt in
