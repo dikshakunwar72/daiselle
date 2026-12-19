@@ -50,7 +50,7 @@ export default function Hero() {
             </Button>
           </div>
         </div>
-        <div className="relative mx-auto w-full max-w-[36rem]">
+        <div className="relative mx-auto w-full max-w-[17rem] sm:max-w-[20rem] lg:max-w-[23rem]">
           <HeroBouquet className="w-full drop-shadow-sm" />
         </div>
       </div>

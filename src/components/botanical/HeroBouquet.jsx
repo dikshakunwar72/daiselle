@@ -24,34 +24,18 @@ const BookSpine = ({ x, y, w, h, fill, band = 'rgb(0 0 0 / 0.1)' }) => (
  */
 export default function HeroBouquet({ className }) {
   return (
-    <svg viewBox="60 70 460 440" className={className} role="img" aria-labelledby="hero-art-title">
+    <svg viewBox="112 112 356 344" className={className} role="img" aria-labelledby="hero-art-title">
       <title id="hero-art-title">
         An open book on a stack of books, with a sunflower, a tulip, lavender, a lily and daisies growing from its pages
       </title>
 
-      {/* one soft sun behind the bouquet, with a delicate dotted ring */}
-      <circle cx="290" cy="290" r="178" fill="var(--butter)" className="opacity-40 dark:opacity-[0.12]" />
-      <circle cx="290" cy="290" r="206" fill="none" stroke="var(--line-strong)" strokeWidth="1.5" strokeDasharray="1 9" strokeLinecap="round" />
+      {/* one soft circle behind the bouquet */}
+      <circle cx="290" cy="290" r="150" fill="var(--butter)" className="opacity-40 dark:opacity-[0.1]" />
 
-      {/* two quiet sparkles */}
-      {[
-        [118, 168, 0.75],
-        [470, 196, 0.6],
-      ].map(([x, y, s]) => (
-        <path
-          key={`${x}${y}`}
-          d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5Z"
-          transform={`translate(${x} ${y}) scale(${s})`}
-          fill="var(--plum)"
-          opacity="0.7"
-        />
-      ))}
-
-      {/* shadow + stack of books */}
-      <ellipse cx="295" cy="492" rx="200" ry="14" fill="rgb(var(--shadow-color) / 0.16)" />
-      <BookSpine x={150} y={436} w={300} h={48} fill="var(--sage)" />
-      <BookSpine x={128} y={396} w={330} h={42} fill="var(--lavender)" />
-      <BookSpine x={160} y={362} w={280} h={36} fill="var(--peach)" />
+      {/* shadow + two slim books */}
+      <ellipse cx="290" cy="436" rx="150" ry="9" fill="rgb(var(--shadow-color) / 0.14)" />
+      <BookSpine x={172} y={398} w={236} h={32} fill="var(--sage)" />
+      <BookSpine x={186} y={368} w={210} h={30} fill="var(--lavender)" />
 
       {/* stems behind the open book */}
       <g stroke="var(--fl-stem)" strokeWidth="3" fill="none" strokeLinecap="round">
