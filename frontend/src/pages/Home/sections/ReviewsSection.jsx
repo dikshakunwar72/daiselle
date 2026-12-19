@@ -1,20 +1,19 @@
-import { EmptyState } from '@/components/common/States'
+import { EmptyState, Skeleton } from '@/components/common/States'
 import Button from '@/components/common/Button'
 import { Daisy } from '@/components/botanical/Flowers'
 import ReviewCard from '@/components/reviews/ReviewCard'
-import { useReviewStore } from '@/store/reviewStore'
+import { useRecentReviews } from '@/components/reviews/useReviews'
 import { STATE_MESSAGES } from '@/utils/literaryMessages'
 import { HomeSection } from './shared'
 
 /*
  * 15. Recently reviewed books.
  * Shows DAISELLE reader reviews only: real reviews written by signed-in
- * readers. Until the server opens, that means the reviews written in this
- * browser. No samples are ever shown.
+ * readers (shared through the server, or this browser's own without it).
+ * No samples are ever shown.
  */
 export default function ReviewsSection() {
-  const reviews = useReviewStore((s) => s.reviews)
-  const latest = [...reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3)
+  const { status, reviews: latest } = useRecentReviews(3)
   return (
     <HomeSection
       id="recent-reviews"
@@ -22,7 +21,13 @@ export default function ReviewsSection() {
       title="What DAISELLE readers are saying"
       intro="Thoughts from readers in this garden."
     >
-      {latest.length ? (
+      {status === 'loading' ? (
+        <div className="grid gap-4 md:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-44 rounded-card" />
+          ))}
+        </div>
+      ) : latest.length ? (
         <ul className="grid gap-4 md:grid-cols-3">
           {latest.map((r) => (
             <li key={r.id}>

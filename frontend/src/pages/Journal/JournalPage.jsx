@@ -15,6 +15,9 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useAuthStore } from '@/store/authStore'
 import { useJournalStore } from '@/store/journalStore'
 import { useReviewStore } from '@/store/reviewStore'
+import { SERVER_ENABLED, toFriendlyError } from '@/services/apiClient'
+import { hideStashOffer, importStash, isSyncing, stashSize, useLocalStash } from '@/services/journalSync'
+import { useMyReviews } from '@/components/reviews/useReviews'
 import { STATUSES, useShelfStore } from '@/store/shelfStore'
 import { toast } from '@/store/toastStore'
 import { PAGE_MESSAGES, STATE_MESSAGES } from '@/utils/literaryMessages'
@@ -141,9 +144,9 @@ function QuotesCard() {
   )
 }
 
-function YourReviews({ user }) {
-  const all = useReviewStore((s) => s.reviews)
-  const mine = useMemo(() => all.filter((r) => r.userId === user.id), [all, user.id])
+function YourReviews() {
+  const { status, reviews: mine } = useMyReviews()
+  if (status === 'loading') return null
   return (
     <section aria-labelledby="my-reviews-title" className="container-garden py-12">
       <h2 id="my-reviews-title" className="text-3xl md:text-4xl">Your reviews</h2>
@@ -181,12 +184,16 @@ function AccountSection({ user }) {
       </p>
       <form
         className="mt-5 flex flex-wrap items-end gap-3"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault()
           if (nameError || name.trim() === user.name) return
-          rename(name)
-          renameAuthor(user.id, name.trim())
-          toast.success('Name updated')
+          try {
+            await rename(name.trim())
+            if (!SERVER_ENABLED) renameAuthor(user.id, name.trim())
+            toast.success('Name updated')
+          } catch (err) {
+            toast.error('Couldn’t update your name', toFriendlyError(err) || undefined)
+          }
         }}
       >
         <Field label="Name shown on reviews" error={name !== user.name ? nameError : ''} className="min-w-56 flex-1">
@@ -201,7 +208,7 @@ function AccountSection({ user }) {
           variant="secondary"
           onClick={() => {
             logout()
-            toast.info('Signed out', 'Your journal stays in this browser.')
+            toast.info('Signed out', SERVER_ENABLED ? 'Your journal is safe in your account.' : 'Your journal stays in this browser.')
             navigate('/')
           }}
         >
@@ -212,14 +219,23 @@ function AccountSection({ user }) {
       <ConfirmDialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
-        onConfirm={() => {
-          removeByUser(user.id)
-          deleteAccount()
-          toast.info('Account deleted', 'Your reviews were removed too.')
-          navigate('/')
+        onConfirm={async () => {
+          try {
+            await deleteAccount()
+            if (!SERVER_ENABLED) removeByUser(user.id)
+            toast.info('Account deleted', SERVER_ENABLED ? 'Your journal and reviews were removed too.' : 'Your reviews were removed too.')
+            navigate('/')
+          } catch (err) {
+            setConfirmDelete(false)
+            toast.error('Couldn’t delete your account', toFriendlyError(err) || undefined)
+          }
         }}
         title="Delete your account?"
-        message="Your account and the reviews you wrote are removed from this browser. Your shelves, quotes and goals stay until you clear them."
+        message={
+          SERVER_ENABLED
+            ? 'Your account, journal and reviews are removed from the DAISELLE server for good.'
+            : 'Your account and the reviews you wrote are removed from this browser. Your shelves, quotes and goals stay until you clear them.'
+        }
         confirmLabel="Delete account"
         tone="danger"
       />
@@ -230,15 +246,18 @@ function AccountSection({ user }) {
 function BackupSection() {
   const input = useRef(null)
   const [pending, setPending] = useState(null)
+  const account = isSyncing()
   return (
     <section aria-labelledby="backup-title" className="rounded-card border border-line bg-surface p-6">
       <h2 id="backup-title" className="text-2xl">Keep a copy</h2>
       <p className="mt-1 text-sm text-ink-soft">
-        Your journal lives in this browser. Download a backup file to keep it safe or move it to another browser.
+        {account
+          ? 'Your journal is kept in your account. Download a copy for yourself, or add one from a backup file.'
+          : 'Your journal lives in this browser. Download a backup file to keep it safe or move it to another browser.'}
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Button variant="secondary" onClick={downloadBackup}>Download backup</Button>
-        <Button variant="ghost" onClick={() => input.current.click()}>Restore from file</Button>
+        <Button variant="ghost" onClick={() => input.current.click()}>{account ? 'Add from file' : 'Restore from file'}</Button>
         <input
           ref={input}
           type="file"
@@ -256,19 +275,60 @@ function BackupSection() {
         onClose={() => setPending(null)}
         onConfirm={async () => {
           try {
-            await restoreBackup(pending)
-            toast.success('Journal restored', pending.name)
+            const result = await restoreBackup(pending)
+            if (result) toast.success('Added to your journal', `${formatNumber(result.added)} new, ${formatNumber(result.skipped)} already there`)
+            else toast.success('Journal restored', pending.name)
           } catch (err) {
-            toast.error('Couldn’t restore', err.message)
+            toast.error('Couldn’t restore', err.isAxiosError ? toFriendlyError(err) : err.message)
           }
           setPending(null)
         }}
-        title="Replace your journal?"
-        message="Your shelves, favorites, quotes, goals and reviews in this browser will be replaced by the ones in the file."
-        confirmLabel="Replace journal"
-        tone="danger"
+        title={account ? 'Add this backup to your journal?' : 'Replace your journal?'}
+        message={
+          account
+            ? 'Books, quotes and goals from the file that aren’t in your journal yet will be added. Nothing already there changes.'
+            : 'Your shelves, favorites, quotes, goals and reviews in this browser will be replaced by the ones in the file.'
+        }
+        confirmLabel={account ? 'Add to journal' : 'Replace journal'}
+        tone={account ? undefined : 'danger'}
       />
     </section>
+  )
+}
+
+/** Offers to add the journal kept in this browser before signing in. */
+function StashOffer() {
+  const stash = useLocalStash((s) => s.stash)
+  const hidden = useLocalStash((s) => s.hidden)
+  const [busy, setBusy] = useState(false)
+  const size = stashSize(stash)
+  if (!size || hidden) return null
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface/80 p-4">
+      <p className="min-w-60 flex-1 text-sm text-ink-soft">
+        This browser has a journal from before you signed in ({size === 1 ? '1 item' : `${formatNumber(size)} items`}). Add it to your
+        account? Nothing in your account will be replaced.
+      </p>
+      <Button
+        size="sm"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true)
+          try {
+            const r = await importStash()
+            toast.success('Added to your journal', `${formatNumber(r.added)} new, ${formatNumber(r.skipped)} already there`)
+          } catch (err) {
+            toast.error('Couldn’t add it', toFriendlyError(err) || undefined)
+            setBusy(false)
+          }
+        }}
+      >
+        {busy ? 'Adding…' : 'Add to my account'}
+      </Button>
+      <Button size="sm" variant="ghost" onClick={hideStashOffer} disabled={busy}>
+        Not now
+      </Button>
+    </div>
   )
 }
 
@@ -291,6 +351,7 @@ export default function JournalPage() {
         message={PAGE_MESSAGES.journal}
         flower="lavender"
       >
+        {user && SERVER_ENABLED && <StashOffer />}
         {!user && (
           <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface/80 p-4">
             <p className="flex-1 text-sm text-ink-soft">Your journal works without an account. Sign in to write reviews under your name.</p>
@@ -318,7 +379,7 @@ export default function JournalPage() {
         </aside>
       </div>
 
-      {user && <YourReviews user={user} />}
+      {user && <YourReviews />}
 
       <div className="container-garden grid items-start gap-5 pb-16 md:grid-cols-2">
         {user && <AccountSection user={user} />}

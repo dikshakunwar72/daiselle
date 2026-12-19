@@ -1,18 +1,41 @@
 import axios from 'axios'
+import { create } from 'zustand'
+import { api, SERVER_ENABLED } from './apiClient'
 
 /**
  * TMDB (The Movie Database, https://www.themoviedb.org): posters, synopses,
  * release dates and audience scores for films and series.
  *
- * Optional: add VITE_TMDB_TOKEN to .env (either the "API Read Access Token"
- * or the shorter v3 "API Key"). Without it, DAISELLE shows Wikidata's facts
- * and the book's cover, and says plainly that screen data is not connected.
- * In Step 11 this call moves behind the Django backend so the key stays private.
+ * With DAISELLE's server switched on, the key lives only on the server
+ * (TMDB_TOKEN in backend/.env) and the site asks the server. Without the
+ * server, VITE_TMDB_TOKEN in frontend/.env is used directly (it is then
+ * visible in the browser, so keep that for your own computer).
+ * With neither, DAISELLE shows Wikidata's facts and the book's cover, and says
+ * plainly that screen data is not connected.
  */
-const KEY = (import.meta.env.VITE_TMDB_TOKEN || '').trim()
+const KEY = SERVER_ENABLED ? '' : (import.meta.env.VITE_TMDB_TOKEN || '').trim()
 const isToken = KEY.startsWith('eyJ') // the read access token is a JWT
 
-export const TMDB_ENABLED = Boolean(KEY)
+/* Whether TMDB is connected. Without the server it's known at once; with it, the server is asked once. */
+const useTmdbStatus = create(() => ({ enabled: Boolean(KEY), checked: !SERVER_ENABLED }))
+let asked = false
+function askServer() {
+  if (asked || !SERVER_ENABLED) return
+  asked = true
+  api
+    .get('/tmdb/status/', { skipAuth: true })
+    .then((r) => useTmdbStatus.setState({ enabled: Boolean(r.data.enabled), checked: true }))
+    .catch(() => {
+      asked = false
+      useTmdbStatus.setState({ enabled: false, checked: true })
+    })
+}
+
+/** True when TMDB data can be shown. */
+export function useTmdbEnabled() {
+  askServer()
+  return useTmdbStatus((s) => s.enabled)
+}
 
 export const TMDB_SOURCE = {
   name: 'TMDB',
@@ -36,8 +59,24 @@ export const tmdbImage = (path, size = 'w342') => (path ? `https://image.tmdb.or
  * ref: { type: 'movie' | 'tv', id }. Returns null when TMDB isn't connected.
  */
 export async function getTmdbTitle(ref, { signal } = {}) {
-  if (!TMDB_ENABLED || !ref?.id || !['movie', 'tv'].includes(ref.type)) return null
+  if (!ref?.id || !['movie', 'tv'].includes(ref.type)) return null
   const key = `${ref.type}/${ref.id}`
+  if (SERVER_ENABLED) {
+    // the server answers in the shape below already
+    if (!cache.has(key)) {
+      const p = api
+        .get(`/tmdb/${key}/`, { signal, skipAuth: true })
+        .then((r) => r.data)
+        .catch((err) => {
+          if (err.response?.status === 404) return null
+          throw err
+        })
+      cache.set(key, p)
+      p.catch(() => cache.delete(key))
+    }
+    return cache.get(key)
+  }
+  if (!KEY) return null
   if (!cache.has(key)) {
     const p = tmdb.get(`/${key}`, { signal }).then((r) => r.data)
     cache.set(key, p)

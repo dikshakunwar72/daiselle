@@ -2,8 +2,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 /*
- * The reader's shelf and favorites, kept in this browser until the DAISELLE
- * server opens. Stores only what the reader chose; nothing is filled in.
+ * The reader's shelf and favorites. For a signed-in reader with the server
+ * on, services/journalSync.js keeps them in step with the account. Stores only what the reader chose; nothing is filled in.
  *
  * shelf entry: { id, title, authors, coverId, pageCount, status, currentPage,
  *                savedAt, startedAt, finishedAt }

@@ -8,7 +8,7 @@ import { useAuthStore } from '@/store/authStore'
 import { toast } from '@/store/toastStore'
 import { PAGE_MESSAGES } from '@/utils/literaryMessages'
 import AuthShell from './AuthShell'
-import { safeNext } from './authRedirect'
+import { describeAuthError, safeNext } from './authRedirect'
 
 /** /register */
 export default function RegisterPage() {
@@ -37,7 +37,9 @@ export default function RegisterPage() {
       toast.success(`Welcome to DAISELLE, ${u.name}`, 'Your journal is ready.')
       navigate(next, { replace: true })
     } catch (err) {
-      setFailure(err.message)
+      const { fields, failure } = describeAuthError(err, 'password')
+      setErrors(fields)
+      setFailure(failure)
       setBusy(false)
     }
   }

@@ -3,6 +3,7 @@ import Breadcrumbs from '@/components/navigation/Breadcrumbs'
 import LiteraryMessage from '@/components/common/LiteraryMessage'
 import { FLOWERS } from '@/components/botanical/Flowers'
 import { InfoIcon } from '@/components/common/Icons'
+import { SERVER_ENABLED } from '@/services/apiClient'
 
 /** Two-column frame shared by sign in and sign up. */
 export default function AuthShell({ crumb, title, message, flower, children, footer }) {
@@ -31,8 +32,10 @@ export default function AuthShell({ crumb, title, message, flower, children, foo
           <p className="mt-6 flex gap-2.5 rounded-2xl bg-bg-alt p-3.5 text-sm text-ink-soft">
             <InfoIcon size={18} className="mt-0.5 shrink-0" />
             <span>
-              For now your account and journal are kept in this browser only. They move to the DAISELLE server when it
-              opens. <Link to="/privacy" className="underline underline-offset-4">Privacy</Link>
+              {SERVER_ENABLED
+                ? 'Your account, journal and reviews are kept on the DAISELLE server, so they follow you to any device. '
+                : 'This copy of DAISELLE runs without its server, so your account and journal are kept in this browser only. '}
+              <Link to="/privacy" className="underline underline-offset-4">Privacy</Link>
             </span>
           </p>
           {footer && <div className="mt-6 border-t border-line pt-5 text-center text-sm text-ink-soft">{footer}</div>}

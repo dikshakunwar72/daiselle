@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import BookCover from '@/components/books/BookCover'
 import { FilmIcon } from '@/components/common/Icons'
 import { useAsync } from '@/hooks/useAsync'
-import { TMDB_ENABLED, getTmdbTitle } from '@/services/tmdb'
+import { getTmdbTitle, useTmdbEnabled } from '@/services/tmdb'
 import { cx } from '@/utils/cx'
 
 /**
@@ -10,7 +10,8 @@ import { cx } from '@/utils/cx'
  * of the book it adapts (clearly labelled as the book cover).
  */
 export default function AdaptationCard({ adaptation: a, cover, className }) {
-  const tmdb = useAsync((signal) => getTmdbTitle(a.tmdb, { signal }), [a.tmdb?.id], { enabled: TMDB_ENABLED && Boolean(a.tmdb) })
+  const tmdbOn = useTmdbEnabled()
+  const tmdb = useAsync((signal) => getTmdbTitle(a.tmdb, { signal }), [a.tmdb?.id, tmdbOn], { enabled: tmdbOn && Boolean(a.tmdb) })
   const poster = tmdb.data?.poster
   return (
     <article className={cx('group relative flex h-full flex-col', className)}>

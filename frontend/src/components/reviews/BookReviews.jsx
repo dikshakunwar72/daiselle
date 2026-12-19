@@ -1,31 +1,38 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import Button from '@/components/common/Button'
 import ConfirmDialog from '@/components/common/ConfirmDialog'
 import { StarInput } from '@/components/common/Rating'
 import { inputClass } from '@/components/forms/Field'
 import { useAuthStore } from '@/store/authStore'
-import { useReviewStore } from '@/store/reviewStore'
+import { SERVER_ENABLED, toFriendlyError } from '@/services/apiClient'
 import { toast } from '@/store/toastStore'
 import { STATE_MESSAGES } from '@/utils/literaryMessages'
 import { formatNumber } from '@/utils/format'
 import ReviewCard from './ReviewCard'
+import { deleteReview, saveReview } from './useReviews'
 
 const MAX = 3000
 
 function ReviewForm({ book, user, existing, onDone }) {
-  const save = useReviewStore((s) => s.save)
   const [rating, setRating] = useState(existing?.rating || 0)
   const [text, setText] = useState(existing?.text || '')
   const [spoiler, setSpoiler] = useState(existing?.spoiler || false)
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     if (!rating) return setError('Choose a star rating first.')
-    save({ book, user, rating, text, spoiler })
-    toast.success(existing ? 'Review updated' : 'Review published', book.title)
-    onDone()
+    setBusy(true)
+    try {
+      await saveReview({ book, user, rating, text, spoiler })
+      toast.success(existing ? 'Review updated' : 'Review published', book.title)
+      onDone()
+    } catch (err) {
+      setError(toFriendlyError(err) || 'Your review wasn’t saved. Please try again.')
+      setBusy(false)
+    }
   }
 
   return (
@@ -52,7 +59,9 @@ function ReviewForm({ book, user, existing, onDone }) {
         It contains spoilers
       </label>
       <div className="mt-5 flex flex-wrap gap-3">
-        <Button type="submit">{existing ? 'Save changes' : 'Publish review'}</Button>
+        <Button type="submit" disabled={busy}>
+          {busy ? 'Saving…' : existing ? 'Save changes' : 'Publish review'}
+        </Button>
         <Button variant="ghost" onClick={onDone}>Cancel</Button>
       </div>
     </form>
@@ -60,22 +69,16 @@ function ReviewForm({ book, user, existing, onDone }) {
 }
 
 /**
- * DAISELLE reader reviews for one book. Only real reviews written by signed-in
- * readers are shown; until the server opens these are the ones written in
- * this browser.
+ * DAISELLE reader reviews for one book (from useBookReviews). Only real
+ * reviews written by signed-in readers are shown.
  */
-export default function BookReviews({ book }) {
+export default function BookReviews({ book, data }) {
   const location = useLocation()
   const user = useAuthStore((s) => s.user)
-  const all = useReviewStore((s) => s.reviews)
-  const remove = useReviewStore((s) => s.remove)
-  const reviews = useMemo(() => all.filter((r) => r.bookId === book.id), [all, book.id])
-  const mine = user && reviews.find((r) => r.userId === user.id)
-  const others = reviews.filter((r) => r !== mine)
+  const { reviews, mine, count, average, hasMore, loadingMore, loadMore } = data
+  const others = reviews.filter((r) => r.id !== mine?.id)
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
-
-  const average = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : null
 
   return (
     <div>
@@ -83,22 +86,26 @@ export default function BookReviews({ book }) {
         <h3 className="text-2xl">DAISELLE reader reviews</h3>
         {average != null && (
           <p className="text-sm text-ink-soft">
-            {average.toFixed(1)} average from {reviews.length === 1 ? '1 review' : `${formatNumber(reviews.length)} reviews`} on DAISELLE
+            {Number(average).toFixed(1)} average from {count === 1 ? '1 review' : `${formatNumber(count)} reviews`} on DAISELLE
           </p>
         )}
       </div>
-      <p className="mt-1 text-sm text-ink-faint">Reviews written here are kept in this browser until the DAISELLE server opens.</p>
+      <p className="mt-1 text-sm text-ink-faint">
+        {SERVER_ENABLED
+          ? 'Written by readers with a DAISELLE account. Everyone who opens this book sees them.'
+          : 'This copy of DAISELLE runs without its server, so reviews written here stay in this browser.'}
+      </p>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         {!user ? (
           <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-line-strong p-5 lg:col-span-2">
-            <p className="text-ink-soft">{reviews.length ? 'Sign in to add your own review.' : STATE_MESSAGES.noReviews}</p>
+            <p className="text-ink-soft">{count ? 'Sign in to add your own review.' : STATE_MESSAGES.noReviews}</p>
             <Button to={`/login?next=${encodeURIComponent(location.pathname)}`} variant="secondary" size="sm">
               Sign in to write a review
             </Button>
           </div>
         ) : editing || !mine ? (
-          editing || reviews.length === 0 ? (
+          editing || count === 0 ? (
             <div className="lg:col-span-2">
               <ReviewForm key={mine?.id || 'new'} book={book} user={user} existing={mine} onDone={() => setEditing(false)} />
             </div>
@@ -123,14 +130,25 @@ export default function BookReviews({ book }) {
           <ReviewCard key={r.id} review={r} />
         ))}
       </div>
+      {hasMore && (
+        <div className="mt-6 flex justify-center">
+          <Button variant="secondary" onClick={loadMore} disabled={loadingMore}>
+            {loadingMore ? 'Loading…' : 'Show more reviews'}
+          </Button>
+        </div>
+      )}
 
       <ConfirmDialog
         open={confirming}
         onClose={() => setConfirming(false)}
-        onConfirm={() => {
-          remove(mine.id)
+        onConfirm={async () => {
+          try {
+            await deleteReview(mine)
+            toast.info('Review deleted', book.title)
+          } catch (err) {
+            toast.error('Couldn’t delete your review', toFriendlyError(err) || undefined)
+          }
           setConfirming(false)
-          toast.info('Review deleted', book.title)
         }}
         title="Delete your review?"
         message="Your rating and words for this book will be removed. This can’t be undone."

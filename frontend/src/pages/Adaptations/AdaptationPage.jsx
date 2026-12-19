@@ -14,7 +14,7 @@ import { Tulip } from '@/components/botanical/Flowers'
 import { useAsync } from '@/hooks/useAsync'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { OPEN_LIBRARY_SOURCE, coverUrl, getWork } from '@/services/openLibrary'
-import { TMDB_ENABLED, TMDB_SOURCE, getTmdbTitle } from '@/services/tmdb'
+import { TMDB_SOURCE, getTmdbTitle, useTmdbEnabled } from '@/services/tmdb'
 import { WIKIDATA_SOURCE, getAdaptation, getWorkAdaptations } from '@/services/wikidata'
 import { languageName } from '@/utils/languages'
 import { PAGE_MESSAGES } from '@/utils/literaryMessages'
@@ -174,6 +174,7 @@ function Header({ a, book, tmdb }) {
 /* ------------------------------------------------------------ comparison */
 
 function Comparison({ a, book, tmdb }) {
+  const tmdbOn = useTmdbEnabled()
   const b = book.data
   const t = tmdb.data
   const length = a.runtime || t?.runtime
@@ -185,7 +186,7 @@ function Comparison({ a, book, tmdb }) {
       book: b?.pagesMedian ? `About ${formatNumber(b.pagesMedian)} pages` : null,
       screen: t?.seasons ? `${t.seasons} ${t.seasons === 1 ? 'season' : 'seasons'}` : length ? `${length} minutes` : null,
     },
-    { label: 'Reader & audience rating', book: <Rated rating={b?.rating} />, screen: TMDB_ENABLED && tmdb.status === 'loading' ? <Skeleton className="h-5 w-32" /> : <Rated rating={t?.rating} /> },
+    { label: 'Reader & audience rating', book: <Rated rating={b?.rating} />, screen: tmdbOn && tmdb.status === 'loading' ? <Skeleton className="h-5 w-32" /> : <Rated rating={t?.rating} /> },
     {
       label: 'Language',
       book: b?.languages?.length ? (b.languages.length === 1 ? languageName(b.languages[0]) : `${b.languages.length} languages`) : null,
@@ -225,7 +226,7 @@ function Comparison({ a, book, tmdb }) {
       </div>
       <p className="mt-4 text-xs text-ink-faint">
         Book details and ratings from Open Library; screen details from Wikidata
-        {TMDB_ENABLED ? '; audience score from TMDB' : ''}. Ratings use each source’s own scale.
+        {tmdbOn ? '; audience score from TMDB' : ''}. Ratings use each source’s own scale.
       </p>
     </Section>
   )
@@ -411,7 +412,8 @@ function AdaptationView({ a }) {
   const olid = a.books[0]?.olid
   const workId = olid?.endsWith('W') ? olid : null
   const book = useAsync((signal) => getWork(workId, { signal }), [workId], { enabled: Boolean(workId) })
-  const tmdb = useAsync((signal) => getTmdbTitle(a.tmdb, { signal }), [a.tmdb?.id], { enabled: TMDB_ENABLED && Boolean(a.tmdb) })
+  const tmdbOn = useTmdbEnabled()
+  const tmdb = useAsync((signal) => getTmdbTitle(a.tmdb, { signal }), [a.tmdb?.id, tmdbOn], { enabled: tmdbOn && Boolean(a.tmdb) })
   return (
     <article>
       <Header a={a} book={book} tmdb={tmdb} />

@@ -6,29 +6,44 @@ A full-stack global literary discovery platform: books, authors, fictional chara
 
 DAISELLE is styled as a secret botanical library guarded by five flowers: daisy, sunflower, lavender, lily and tulip.
 
-> **Status:** in progress. The React frontend is being built step by step. The Django REST Framework + PostgreSQL backend is planned.
+> **Status:** all planned build steps are done: the React website and the Django REST Framework API.
 
 ## Stack
 
-React 19 · Vite · Tailwind CSS v4 · React Router · Zustand · Axios
-
-The Django REST Framework + PostgreSQL + JWT backend comes later.
+- Website: React 19, Vite, Tailwind CSS v4, React Router, Zustand, Axios
+- Server: Django, Django REST Framework, Simple JWT, PostgreSQL (SQLite for local development)
 
 ## Folders
 
 ```
 frontend/   the React website (everything you see)
-backend/    the Django REST API (planned)
+backend/    the Django REST API (accounts, journals, reviews, TMDB)
 ```
 
 ## Getting started
 
+Start the server (see [backend/README.md](backend/README.md) for details):
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate          # macOS / Linux: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+python manage.py migrate
+python manage.py runserver 8000
+```
+
+Then the website, in a second terminal:
+
 ```bash
 cd frontend
 npm install
-cp .env.example .env   # optional for now
+cp .env.example .env            # VITE_API_URL points at the server above
 npm run dev
 ```
+
+The website also runs on its own: leave `VITE_API_URL` empty and accounts, journals and reviews stay in the reader's browser.
 
 ## Frontend structure
 

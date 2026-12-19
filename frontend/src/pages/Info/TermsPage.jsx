@@ -71,8 +71,8 @@ export default function TermsPage() {
             correct or complete. If you spot a mistake, <Link to="/contact">here’s how to get it fixed</Link>.
           </p>
           <p>
-            The site is provided as it is, without guarantees. Your journal lives in your browser, so download a backup from
-            your <Link to="/journal">Reading Journal</Link> now and then.
+            The site is provided as it is, without guarantees. Download a backup of your journal from your{' '}
+            <Link to="/journal">Reading Journal</Link> now and then, so you always have your own copy.
           </p>
         </ProseSection>
 

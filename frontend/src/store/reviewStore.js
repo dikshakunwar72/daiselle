@@ -2,8 +2,9 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 /*
- * Reviews written by DAISELLE readers. Until the server opens they are kept
- * in this browser, so a reader sees only the reviews written here. Every
+ * Reviews written by DAISELLE readers, kept in this browser when the site
+ * runs without its server (with it, see components/reviews/useReviews.js),
+ * so a reader sees only the reviews written here. Every
  * review is a real one written by a signed-in reader; nothing is seeded.
  *
  * review: { id, bookId, bookTitle, bookAuthor, coverId, userId, userName,

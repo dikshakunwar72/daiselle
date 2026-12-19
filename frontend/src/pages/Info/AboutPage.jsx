@@ -8,6 +8,7 @@ import { TMDB_SOURCE } from '@/services/tmdb'
 import { PAGE_MESSAGES } from '@/utils/literaryMessages'
 import { PROJECT_REPO } from '@/utils/navigation'
 import { ProseLayout, ProseSection, ext } from './Prose'
+import { SERVER_ENABLED } from '@/services/apiClient'
 
 const SECTIONS = [
   { id: 'what', title: 'What DAISELLE is' },
@@ -102,9 +103,10 @@ export default function AboutPage() {
 
         <ProseSection id="built" title="How it’s built">
           <p>
-            The website is made with React, Tailwind CSS and Zustand. A server built with Django REST Framework and
-            PostgreSQL comes next: it will keep accounts and reviews safe and share reviews between readers. Until then, your
-            journal is kept in your own browser. The <Link to="/privacy">privacy page</Link> explains exactly what that means.
+            The website is made with React, Tailwind CSS and Zustand. Its server is built with Django REST Framework and
+            PostgreSQL: it keeps accounts, journals and reviews safe, shares reviews between readers and holds the TMDB key
+            so it never reaches your browser. {SERVER_ENABLED ? 'This copy of the site is connected to it.' : 'This copy of the site runs without it, so your journal is kept in your own browser.'}{' '}
+            The <Link to="/privacy">privacy page</Link> explains exactly what that means.
           </p>
           <Button href={PROJECT_REPO} variant="secondary">
             <GithubIcon size={18} /> See the code on GitHub

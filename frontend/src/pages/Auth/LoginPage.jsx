@@ -8,7 +8,7 @@ import { useAuthStore } from '@/store/authStore'
 import { toast } from '@/store/toastStore'
 import { PAGE_MESSAGES } from '@/utils/literaryMessages'
 import AuthShell from './AuthShell'
-import { safeNext } from './authRedirect'
+import { describeAuthError, safeNext } from './authRedirect'
 
 /** /login */
 export default function LoginPage() {
@@ -39,7 +39,9 @@ export default function LoginPage() {
       toast.success(`Welcome back, ${u.name}`)
       navigate(next, { replace: true })
     } catch (err) {
-      setFailure(err.message)
+      const { fields, failure } = describeAuthError(err)
+      setErrors(fields)
+      setFailure(failure)
       setBusy(false)
     }
   }

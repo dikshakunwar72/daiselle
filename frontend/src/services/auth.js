@@ -1,10 +1,9 @@
 /*
- * Accounts, for now kept in this browser only.
+ * Accounts kept in this browser, for when the site runs without its server
+ * (no VITE_API_URL). With the server, store/authStore.js signs in there.
  *
- * DAISELLE's server (Django + JWT) arrives in a later step. Until then an
- * account is a local profile: the password is never stored, only a salted
- * PBKDF2 hash made with the browser's Web Crypto API. When the server opens,
- * these functions are the only place that changes.
+ * An account here is a local profile: the password is never stored, only a
+ * salted PBKDF2 hash made with the browser's Web Crypto API.
  */
 
 const ACCOUNTS_KEY = 'daiselle-accounts'

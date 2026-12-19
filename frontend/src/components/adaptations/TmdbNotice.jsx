@@ -1,9 +1,10 @@
-import { TMDB_ENABLED, TMDB_SOURCE } from '@/services/tmdb'
+import { TMDB_SOURCE, useTmdbEnabled } from '@/services/tmdb'
 import { cx } from '@/utils/cx'
 
 /** TMDB's required credit. Shown only when TMDB data is actually on the page. */
 export default function TmdbNotice({ className }) {
-  if (!TMDB_ENABLED) return null
+  const enabled = useTmdbEnabled()
+  if (!enabled) return null
   return (
     <p className={cx('text-xs text-ink-faint', className)}>
       Posters, synopses and audience scores from{' '}

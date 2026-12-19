@@ -11,6 +11,7 @@ import { ExternalIcon, FilmIcon } from '@/components/common/Icons'
 import ShelfControls from '@/components/journal/ShelfControls'
 import { characterPath } from '@/components/characters/characterLinks'
 import BookReviews from '@/components/reviews/BookReviews'
+import { useBookReviews } from '@/components/reviews/useReviews'
 import { RatingBreakdown, RatingSourceCard, StarRating } from '@/components/common/Rating'
 import { BookGridSkeleton, EmptyState, ErrorState, Skeleton } from '@/components/common/States'
 import { useAsync } from '@/hooks/useAsync'
@@ -26,7 +27,6 @@ import {
   searchBooks,
 } from '@/services/openLibrary'
 import { WIKIDATA_SOURCE, getWorkAdaptations } from '@/services/wikidata'
-import { useReviewStore } from '@/store/reviewStore'
 import { toast } from '@/store/toastStore'
 import { languageName } from '@/utils/languages'
 import { PAGE_MESSAGES } from '@/utils/literaryMessages'
@@ -190,7 +190,8 @@ function WorldSection({ book }) {
 }
 
 function RatingsSection({ book, ratings }) {
-  const communityCount = useReviewStore((s) => s.reviews.filter((r) => r.bookId === book.id).length)
+  const reviews = useBookReviews(book.id)
+  const communityCount = reviews.count
   return (
     <Section
       id="ratings-title"
@@ -225,7 +226,13 @@ function RatingsSection({ book, ratings }) {
         </div>
       )}
       <div className="mt-10">
-        <BookReviews book={book} />
+        {reviews.status === 'error' ? (
+          <ErrorState message={reviews.error} onRetry={reviews.retry} className="!py-6" />
+        ) : reviews.status === 'loading' ? (
+          <Skeleton className="h-40 w-full" />
+        ) : (
+          <BookReviews book={book} data={reviews} />
+        )}
       </div>
     </Section>
   )

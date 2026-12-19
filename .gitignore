@@ -4,3 +4,9 @@ dist
 .env.local
 *.log
 .DS_Store
+
+# backend
+.venv/
+__pycache__/
+*.pyc
+*.sqlite3
