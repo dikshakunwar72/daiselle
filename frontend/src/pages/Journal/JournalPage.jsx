@@ -6,7 +6,9 @@ import ConfirmDialog from '@/components/common/ConfirmDialog'
 import { EmptyState } from '@/components/common/States'
 import { QuoteIcon } from '@/components/common/Icons'
 import { Lavender, Sunflower } from '@/components/botanical/Flowers'
-import Field from '@/components/forms/Field'
+import Field, { PasswordInput } from '@/components/forms/Field'
+import { validateNewPassword } from '@/services/auth'
+import { describeAuthError } from '@/pages/Auth/authRedirect'
 import ProgressBar from '@/components/journal/ProgressBar'
 import ShelfRow from '@/components/journal/ShelfRow'
 import ReviewCard from '@/components/reviews/ReviewCard'
@@ -165,6 +167,61 @@ function YourReviews() {
   )
 }
 
+function ChangePassword() {
+  const changePassword = useAuthStore((s) => s.changePassword)
+  const [open, setOpen] = useState(false)
+  const [form, setForm] = useState({ current: '', password: '', confirm: '' })
+  const [errors, setErrors] = useState({})
+  const [busy, setBusy] = useState(false)
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  if (!open) {
+    return (
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        Change password
+      </Button>
+    )
+  }
+  return (
+    <form
+      noValidate
+      className="w-full space-y-4"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        const found = { ...(form.current ? {} : { current: 'Enter your current password.' }), ...validateNewPassword(form) }
+        setErrors(found)
+        if (Object.keys(found).length) return
+        setBusy(true)
+        try {
+          await changePassword({ current: form.current, password: form.password })
+          toast.success('Password changed', 'Your other devices were signed out.')
+          setForm({ current: '', password: '', confirm: '' })
+          setOpen(false)
+        } catch (err) {
+          const { fields, failure } = describeAuthError(err, 'password')
+          setErrors(fields)
+          if (failure) toast.error('Couldn’t change your password', failure)
+        }
+        setBusy(false)
+      }}
+    >
+      <Field label="Current password" error={errors.current}>
+        {(p) => <PasswordInput {...p} autoComplete="current-password" value={form.current} onChange={set('current')} />}
+      </Field>
+      <Field label="New password" hint="At least 8 characters, with a letter and a number." error={errors.password}>
+        {(p) => <PasswordInput {...p} autoComplete="new-password" value={form.password} onChange={set('password')} />}
+      </Field>
+      <Field label="Confirm new password" error={errors.confirm}>
+        {(p) => <PasswordInput {...p} autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />}
+      </Field>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save new password'}</Button>
+        <Button variant="ghost" onClick={() => (setOpen(false), setErrors({}))} disabled={busy}>Cancel</Button>
+      </div>
+    </form>
+  )
+}
+
 function AccountSection({ user }) {
   const navigate = useNavigate()
   const rename = useAuthStore((s) => s.rename)
@@ -203,6 +260,11 @@ function AccountSection({ user }) {
           Save name
         </Button>
       </form>
+      {SERVER_ENABLED && (
+        <div className="mt-6 border-t border-line pt-5">
+          <ChangePassword />
+        </div>
+      )}
       <div className="mt-6 flex flex-wrap gap-3 border-t border-line pt-5">
         <Button
           variant="secondary"

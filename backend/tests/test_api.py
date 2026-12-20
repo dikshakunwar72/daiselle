@@ -1,3 +1,6 @@
+import re
+
+from django.core import mail
 from django.core.cache import cache
 from django.test import override_settings
 from rest_framework.test import APITestCase
@@ -186,3 +189,73 @@ class ScreenTests(ApiTestCase):
 
     def test_health(self):
         self.assertEqual(self.client.get("/api/health/").json()["status"], "ok")
+
+
+class PasswordTests(ApiTestCase):
+    def reset_link(self):
+        self.assertEqual(len(mail.outbox), 1)
+        match = re.search(r"reset-password\?uid=([\w-]+)&token=([\w-]+)", mail.outbox[0].body)
+        return match.group(1), match.group(2)
+
+    def test_forgot_password_never_reveals_whether_an_account_exists(self):
+        self.register()
+        self.assertEqual(self.client.post("/api/auth/password/forgot/", {"email": "nobody@example.com"}).status_code, 204)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(self.client.post("/api/auth/password/forgot/", {"email": "ADA@example.com"}).status_code, 204)
+        self.assertEqual(mail.outbox[0].to, ["ada@example.com"])
+
+    def test_reset_sets_new_password_signs_out_everywhere_and_works_once(self):
+        tokens = self.register().data
+        self.client.post("/api/auth/password/forgot/", {"email": "ada@example.com"})
+        uid, token = self.reset_link()
+        body = {"uid": uid, "token": token, "password": "new-garden-77"}
+        self.assertEqual(self.client.post("/api/auth/password/reset/", {**body, "password": "123"}).status_code, 400)
+        self.assertEqual(self.client.post("/api/auth/password/reset/", body).status_code, 204)
+        # the link is used up, and the old sign-in no longer renews
+        self.assertEqual(self.client.post("/api/auth/password/reset/", body).status_code, 400)
+        self.assertEqual(self.client.post("/api/auth/token/refresh/", {"refresh": tokens["refresh"]}).status_code, 401)
+        login = {"email": "ada@example.com", "password": "new-garden-77"}
+        self.assertEqual(self.client.post("/api/auth/token/", login).status_code, 200)
+
+    def test_bad_reset_link_is_refused(self):
+        self.register()
+        res = self.client.post("/api/auth/password/reset/", {"uid": "MQ", "token": "nope", "password": "new-garden-77"})
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("detail", res.data)
+
+    def test_change_password(self):
+        old = self.sign_in_as()
+        wrong = self.client.post("/api/auth/password/change/", {"current": "wrong-one-1", "password": "new-garden-77"})
+        self.assertIn("current", wrong.data)
+        res = self.client.post("/api/auth/password/change/", {"current": PASSWORD, "password": "new-garden-77"})
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("refresh", res.data)  # this device stays signed in
+        self.assertEqual(self.client.post("/api/auth/token/refresh/", {"refresh": old["refresh"]}).status_code, 401)
+
+
+class ReportTests(ApiTestCase):
+    review = {"bookTitle": "Emma", "rating": 2, "text": "Buy cheap watches at example.com"}
+
+    def test_reports_hide_a_review_after_three_readers(self):
+        self.sign_in_as()
+        review_id = self.client.put("/api/reviews/mine/OL66512W/", self.review, format="json").data["id"]
+        self.assertEqual(self.client.post(f"/api/reviews/{review_id}/report/", {"reason": "spam"}).status_code, 400)  # own review
+
+        for n in range(1, 4):
+            self.sign_in_as(email=f"reader{n}@example.com", name=f"Reader {n}")
+            self.assertEqual(self.client.post(f"/api/reviews/{review_id}/report/", {"reason": "spam"}).status_code, 201)
+            if n == 1:  # reporting twice changes nothing
+                self.assertEqual(self.client.post(f"/api/reviews/{review_id}/report/", {"reason": "abuse"}).status_code, 200)
+                self.assertEqual(self.client.get("/api/reviews/book/OL66512W/").data["summary"]["count"], 1)
+
+        self.assertEqual(self.client.get("/api/reviews/book/OL66512W/").data["summary"]["count"], 0)
+        self.assertEqual(len(self.client.get("/api/reviews/recent/").data), 0)
+        self.assertEqual(self.client.post(f"/api/reviews/{review_id}/report/", {"reason": "spam"}).status_code, 404)
+
+    def test_report_needs_a_reason_and_an_account(self):
+        self.sign_in_as()
+        review_id = self.client.put("/api/reviews/mine/OL66512W/", self.review, format="json").data["id"]
+        self.sign_in_as(email="bea@example.com", name="Bea")
+        self.assertEqual(self.client.post(f"/api/reviews/{review_id}/report/", {"reason": "boring"}).status_code, 400)
+        self.client.credentials()
+        self.assertEqual(self.client.post(f"/api/reviews/{review_id}/report/", {"reason": "spam"}).status_code, 401)

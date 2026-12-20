@@ -8,6 +8,13 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  server: {
+    // prepare the files every visit needs as soon as `npm run dev` starts,
+    // instead of one by one while the first page waits
+    warmup: {
+      clientFiles: ['./src/main.jsx', './src/router/index.jsx', './src/pages/Home/**/*.jsx', './src/components/**/*.jsx'],
+    },
+  },
   build: {
     rolldownOptions: {
       output: {

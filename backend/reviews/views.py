@@ -6,8 +6,8 @@ from rest_framework.views import APIView
 
 from journal.views import checked_book_id
 
-from .models import Review
-from .serializers import ReviewSerializer
+from .models import Review, ReviewReport
+from .serializers import ReportSerializer, ReviewSerializer
 
 
 class BookReviewsView(generics.ListAPIView):
@@ -17,7 +17,7 @@ class BookReviewsView(generics.ListAPIView):
     permission_classes = (permissions.AllowAny,)
 
     def get_queryset(self):
-        return Review.objects.filter(book_id=self.kwargs["book_id"]).select_related("user")
+        return Review.objects.filter(book_id=self.kwargs["book_id"], hidden=False).select_related("user")
 
     def list(self, request, *args, **kwargs):
         response = super().list(request, *args, **kwargs)
@@ -38,7 +38,7 @@ class RecentReviewsView(generics.ListAPIView):
             limit = min(max(int(self.request.query_params.get("limit", 6)), 1), 24)
         except ValueError:
             limit = 6
-        return Review.objects.select_related("user")[:limit]
+        return Review.objects.filter(hidden=False).select_related("user")[:limit]
 
 
 class MyReviewsView(generics.ListAPIView):
@@ -76,3 +76,23 @@ class MyBookReviewView(APIView):
     def delete(self, request, book_id):
         Review.objects.filter(user=request.user, book_id=book_id).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ReportReviewView(APIView):
+    """A signed-in reader reports someone else's review. Reporting twice changes nothing."""
+
+    throttle_scope = "reports"
+
+    def post(self, request, pk):
+        review = Review.objects.filter(pk=pk, hidden=False).first()
+        if not review:
+            return Response({"detail": "That review isn’t available any more."}, status=status.HTTP_404_NOT_FOUND)
+        if review.user_id == request.user.id:
+            return Response({"detail": "You can’t report your own review."}, status=status.HTTP_400_BAD_REQUEST)
+        serializer = ReportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        _, created = ReviewReport.objects.get_or_create(review=review, reporter=request.user, defaults=serializer.validated_data)
+        open_reports = review.reports.filter(resolved=False).count()
+        if open_reports >= ReviewReport.HIDE_AFTER:
+            Review.objects.filter(pk=review.pk).update(hidden=True)
+        return Response(status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)

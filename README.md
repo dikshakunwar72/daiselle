@@ -43,6 +43,8 @@ cp .env.example .env            # VITE_API_URL points at the server above
 npm run dev
 ```
 
+`npm run dev` is for working on the code: it prepares each file the moment a page asks for it, so pages open more slowly. To use the site at full speed, run `npm start` instead: it builds the finished site and serves it at the same address, http://localhost:5173.
+
 The website also runs on its own: leave `VITE_API_URL` empty and accounts, journals and reviews stay in the reader's browser.
 
 ## Frontend structure

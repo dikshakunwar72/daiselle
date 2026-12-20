@@ -18,6 +18,8 @@ class Review(models.Model):
     spoiler = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(null=True, blank=True)
+    # hidden from other readers: by an admin, or automatically after enough reports
+    hidden = models.BooleanField(default=False, db_index=True)
 
     class Meta:
         ordering = ("-created_at",)
@@ -25,3 +27,32 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.user} on {self.book_title}: {self.rating}/5"
+
+
+class ReviewReport(models.Model):
+    """A reader telling the admins that a review breaks the rules."""
+
+    # this many different readers reporting a review hides it until an admin looks
+    HIDE_AFTER = 3
+
+    REASONS = (
+        ("spam", "Spam or advertising"),
+        ("abuse", "Rude, hateful or harassing"),
+        ("spoiler", "Spoilers that aren’t marked"),
+        ("off_topic", "Not about this book"),
+        ("other", "Something else"),
+    )
+
+    review = models.ForeignKey(Review, on_delete=models.CASCADE, related_name="reports")
+    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="review_reports")
+    reason = models.CharField(max_length=16, choices=REASONS)
+    note = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolved = models.BooleanField("dealt with", default=False, db_index=True)
+
+    class Meta:
+        ordering = ("resolved", "-created_at")
+        constraints = [models.UniqueConstraint(fields=("review", "reporter"), name="one_report_per_reader_per_review")]
+
+    def __str__(self):
+        return f"{self.get_reason_display()}: {self.review}"

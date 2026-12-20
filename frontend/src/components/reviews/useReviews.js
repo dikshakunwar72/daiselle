@@ -66,6 +66,19 @@ export async function deleteReview(review) {
   changed()
 }
 
+export const REPORT_REASONS = [
+  ['spam', 'Spam or advertising'],
+  ['abuse', 'Rude, hateful or harassing'],
+  ['spoiler', 'Spoilers that aren’t marked'],
+  ['off_topic', 'Not about this book'],
+  ['other', 'Something else'],
+]
+
+/** Server only: tells the admins a review breaks the rules. */
+export async function reportReview(review, { reason, note }) {
+  await api.post(`/reviews/${review.id}/report/`, { reason, note: note.trim() })
+}
+
 /* ------------------------------------------------------------- reads */
 
 /** Every review of one book, the reader's own review, and the count and average. */

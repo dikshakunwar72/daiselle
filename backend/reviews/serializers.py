@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Review
+from .models import Review, ReviewReport
 
 
 class ReviewSerializer(serializers.ModelSerializer):
@@ -18,10 +18,23 @@ class ReviewSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Review
-        fields = ("id", "bookId", "bookTitle", "bookAuthor", "coverId", "userId", "userName", "rating", "text", "spoiler", "createdAt", "updatedAt")
+        fields = ("id", "bookId", "bookTitle", "bookAuthor", "coverId", "userId", "userName", "rating", "text", "spoiler", "createdAt", "updatedAt", "hidden")
+        read_only_fields = ("hidden",)
 
     def validate_bookAuthor(self, value):
         return value or ""
 
     def validate_text(self, value):
+        return value.strip()
+
+
+class ReportSerializer(serializers.ModelSerializer):
+    reason = serializers.ChoiceField(choices=ReviewReport.REASONS, error_messages={"invalid_choice": "Choose a reason."})
+    note = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+    class Meta:
+        model = ReviewReport
+        fields = ("reason", "note")
+
+    def validate_note(self, value):
         return value.strip()

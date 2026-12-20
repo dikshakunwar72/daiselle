@@ -7,4 +7,5 @@ urlpatterns = [
     path("mine/", views.MyReviewsView.as_view()),
     path("mine/<str:book_id>/", views.MyBookReviewView.as_view()),
     path("book/<str:book_id>/", views.BookReviewsView.as_view()),
+    path("<int:pk>/report/", views.ReportReviewView.as_view()),
 ]

@@ -44,6 +44,11 @@ export default function ReviewCard({ review, showBook = false, actions, classNam
             This review mentions spoilers. Show it
           </button>
         ))}
+      {review.hidden && (
+        <p className="mt-4 rounded-xl bg-tulip/25 px-3.5 py-2.5 text-sm text-heading">
+          Other readers can’t see this review right now: it was reported and is waiting for a DAISELLE admin to look at it.
+        </p>
+      )}
       {actions && <div className="mt-4 flex flex-wrap gap-2">{actions}</div>}
     </article>
   )

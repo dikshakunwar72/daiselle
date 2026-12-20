@@ -4,6 +4,7 @@ import Button from '@/components/common/Button'
 import Field, { PasswordInput } from '@/components/forms/Field'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { EMAIL_PATTERN } from '@/services/auth'
+import { SERVER_ENABLED } from '@/services/apiClient'
 import { useAuthStore } from '@/store/authStore'
 import { toast } from '@/store/toastStore'
 import { PAGE_MESSAGES } from '@/utils/literaryMessages'
@@ -75,6 +76,13 @@ export default function LoginPage() {
         <Field label="Password" error={errors.password}>
           {(p) => <PasswordInput {...p} autoComplete="current-password" value={form.password} onChange={set('password')} />}
         </Field>
+        {SERVER_ENABLED && (
+          <p className="-mt-2 text-right text-sm">
+            <Link to="/forgot-password" className="text-ink-soft underline underline-offset-4 hover:text-heading">
+              Forgot your password?
+            </Link>
+          </p>
+        )}
         <Button type="submit" size="lg" className="w-full" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
         </Button>

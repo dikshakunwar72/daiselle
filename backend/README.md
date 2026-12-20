@@ -22,7 +22,7 @@ python manage.py runserver 8000
 ```
 
 The API is then at http://localhost:8000/api/ (try `/api/health/`).
-Then, in `frontend/.env`, set `VITE_API_URL=http://localhost:8000/api` and restart `npm run dev`.
+Then, in `frontend/.env`, set `VITE_API_URL=http://127.0.0.1:8000/api` and restart `npm run dev`. (Use 127.0.0.1, not localhost: on Windows localhost adds a delay to every request.)
 
 To use the admin pages at http://localhost:8000/admin/, create an account for yourself:
 `python manage.py createsuperuser`.

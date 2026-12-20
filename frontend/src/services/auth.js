@@ -46,6 +46,12 @@ export function validateRegistration({ name, email, password, confirm }) {
   if (!name.trim()) errors.name = 'Enter the name other readers will see.'
   else if (name.trim().length > 40) errors.name = 'Keep your name under 40 characters.'
   if (!EMAIL_PATTERN.test(email.trim())) errors.email = 'Enter an email address like name@example.com.'
+  return { ...errors, ...validateNewPassword({ password, confirm }) }
+}
+
+/** The password rules shared by sign-up, reset and change (the server checks them again). */
+export function validateNewPassword({ password, confirm }) {
+  const errors = {}
   if (password.length < 8) errors.password = 'Use at least 8 characters.'
   else if (!/[a-zA-Z]/.test(password) || !/\d/.test(password)) errors.password = 'Use at least one letter and one number.'
   if (confirm !== password) errors.confirm = 'The two passwords don’t match.'

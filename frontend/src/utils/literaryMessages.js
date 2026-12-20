@@ -27,6 +27,8 @@ export const PAGE_MESSAGES = {
   terms: 'A few gentle rules to keep the garden kind.',
   login: 'Welcome back. Your bookmark is exactly where you left it.',
   register: 'Every reader begins with a single page. This is yours.',
+  forgot: 'Even the best readers lose their place. We’ll help you find it.',
+  reset: 'A fresh page, and a new key to the garden gate.',
   worldMap: 'Every country keeps a library of its own dreams.',
   designSystem: 'Before the garden grows, we choose the seeds with care.',
 }

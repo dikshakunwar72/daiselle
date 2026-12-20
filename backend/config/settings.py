@@ -121,7 +121,9 @@ REST_FRAMEWORK = {
         "anon": "120/minute",
         "user": "600/minute",
         "auth": "10/minute",
+        "password": "5/hour",
         "reviews": "30/hour",
+        "reports": "20/hour",
     },
 }
 
@@ -136,6 +138,23 @@ SIMPLE_JWT = {
 
 # Optional: TMDB key for film posters. It stays on the server; the browser never sees it.
 TMDB_TOKEN = os.environ.get("TMDB_TOKEN", "").strip()
+
+# Where links in emails point: the website's address.
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173").strip().rstrip("/")
+
+# Email. Without EMAIL_HOST, emails are printed in the server's terminal instead of sent.
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "").strip()
+EMAIL_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST else "django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "DAISELLE <no-reply@localhost>")
+
+# Password reset links work for one hour, and only once.
+PASSWORD_RESET_TIMEOUT = 60 * 60
 
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 

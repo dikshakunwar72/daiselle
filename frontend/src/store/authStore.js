@@ -61,6 +61,12 @@ export const useAuthStore = create(
         return data
       },
 
+      /** Server only: changes the password; other devices are signed out, this one stays in. */
+      changePassword: async ({ current, password }) => {
+        const { data } = await api.post('/auth/password/change/', { current, password })
+        set({ access: data.access, refresh: data.refresh })
+      },
+
       deleteAccount: async () => {
         if (SERVER_ENABLED) await api.delete('/auth/me/')
         else auth.deleteAccount(get().user.email)

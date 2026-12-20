@@ -56,6 +56,8 @@ export const router = createBrowserRouter([
           { path: 'favorites', lazy: page(() => import('@/pages/Journal/FavoritesPage')) },
           { path: 'login', lazy: page(() => import('@/pages/Auth/LoginPage')) },
           { path: 'register', lazy: page(() => import('@/pages/Auth/RegisterPage')) },
+          { path: 'forgot-password', lazy: page(() => import('@/pages/Auth/ForgotPasswordPage')) },
+          { path: 'reset-password', lazy: page(() => import('@/pages/Auth/ResetPasswordPage')) },
 
           { path: 'search', lazy: page(() => import('@/pages/Search/SearchPage')) },
           { path: 'about', lazy: page(() => import('@/pages/Info/AboutPage')) },

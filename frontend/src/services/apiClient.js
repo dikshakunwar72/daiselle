@@ -81,7 +81,7 @@ export function toFriendlyError(error) {
   if (status === 404) return data?.detail || 'This page of the garden does not exist.'
   if (status === 429) return 'The library is a little busy. Please try again shortly.'
   if (status >= 500) return 'The library is resting. Please try again soon.'
-  if (data?.detail) return data.detail
+  if (data?.detail) return [].concat(data.detail).join(' ')
   const first = data && typeof data === 'object' && Object.values(data).flat()[0]
   return typeof first === 'string' ? first : 'Something went wrong while turning the page.'
 }

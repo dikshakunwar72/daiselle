@@ -11,6 +11,7 @@ import { STATE_MESSAGES } from '@/utils/literaryMessages'
 import { formatNumber } from '@/utils/format'
 import ReviewCard from './ReviewCard'
 import { deleteReview, saveReview } from './useReviews'
+import ReportReview from './ReportReview'
 
 const MAX = 3000
 
@@ -127,7 +128,7 @@ export default function BookReviews({ book, data }) {
           />
         )}
         {others.map((r) => (
-          <ReviewCard key={r.id} review={r} />
+          <ReviewCard key={r.id} review={r} actions={SERVER_ENABLED && user ? <ReportReview review={r} /> : null} />
         ))}
       </div>
       {hasMore && (
