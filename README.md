@@ -47,6 +47,16 @@ npm run dev
 
 The website also runs on its own: leave `VITE_API_URL` empty and accounts, journals and reviews stay in the reader's browser.
 
+## Tests
+
+```bash
+cd backend && python manage.py test tests     # the server: accounts, journals, reviews, reports
+cd frontend && npm test                       # the website's logic: forms, search, journal sync
+cd frontend && npm run test:e2e               # a robot uses the site in Microsoft Edge
+```
+
+The browser tests start their own server with an empty database of their own (`backend/e2e.sqlite3`), so real accounts and reviews are never touched. They sign up, keep a journal, write, edit, delete and report reviews, reset a password and open every main page. Book pages come from Open Library, so they need an internet connection.
+
 ## Frontend structure
 
 ```

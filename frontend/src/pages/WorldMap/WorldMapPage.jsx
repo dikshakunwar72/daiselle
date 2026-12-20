@@ -12,7 +12,8 @@ import { SearchIcon } from '@/components/common/Icons'
 import { BookGridSkeleton, ErrorState, Skeleton } from '@/components/common/States'
 import { useAsync } from '@/hooks/useAsync'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { getWorksByKeys, searchBooks } from '@/services/openLibrary'
+import { countBooksInLanguage, getWorksByKeys } from '@/services/openLibrary'
+import { useInView } from '@/hooks/useInView'
 import { WIKIDATA_SOURCE, getCountryBooks } from '@/services/wikidata'
 import snapshot from '@/data/worldBooksByCountry.json'
 import { LANGUAGES } from '@/pages/Home/homeData'
@@ -227,13 +228,14 @@ function CountryList({ selected, onSelect }) {
 
 /* ------------------------------------------------------------ languages */
 
-function LanguageTile({ lang }) {
+function LanguageTile({ lang, visible }) {
   const count = useAsync(
     (signal) => {
-      const ask = () => searchBooks({ q: '*:*', language: lang.code, limit: 1, fields: 'key' }, { signal })
+      const ask = () => countBooksInLanguage(lang.code, { signal })
       return ask().catch((err) => (signal.aborted ? Promise.reject(err) : ask()))
     },
     [lang.code],
+    { enabled: visible },
   )
   return (
     <Link
@@ -244,7 +246,7 @@ function LanguageTile({ lang }) {
         {lang.label}
       </span>
       <span className="mt-auto pt-3 text-xs text-ink-faint tabular-nums">
-        {count.status === 'success' ? `${formatNumber(count.data.total)} books` : count.status === 'error' ? 'Browse books' : <Skeleton className="h-3 w-16" />}
+        {count.status === 'success' ? `${formatNumber(count.data)} books` : count.status === 'error' ? 'Browse books' : <Skeleton className="h-3 w-16" />}
       </span>
     </Link>
   )
@@ -254,6 +256,8 @@ function LanguageTile({ lang }) {
 
 /** /world-map: books by country of origin (Wikidata) and by language (Open Library). */
 export default function WorldMapPage() {
+  // the language totals are slow to count, so they wait until the reader scrolls to them
+  const [languagesRef, languagesInView] = useInView()
   useDocumentTitle('Literary World Map')
   const [params, setParams] = useSearchParams()
   const [names, setNames] = useState({})
@@ -338,13 +342,13 @@ export default function WorldMapPage() {
         <CountryList selected={selected} onSelect={select} />
       </section>
 
-      <section aria-labelledby="languages-title" className="border-t border-line bg-bg-alt">
+      <section ref={languagesRef} aria-labelledby="languages-title" className="border-t border-line bg-bg-alt">
         <div className="container-garden py-12 md:py-16">
           <SectionHeading id="languages-title" title="Read in another language" intro="Open Library editions in each language. Choose one to browse them." />
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
             {LANGUAGES.map((l) => (
               <li key={l.code}>
-                <LanguageTile lang={l} />
+                <LanguageTile lang={l} visible={languagesInView} />
               </li>
             ))}
           </ul>

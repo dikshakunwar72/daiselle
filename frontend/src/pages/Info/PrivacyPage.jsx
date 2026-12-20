@@ -38,6 +38,7 @@ const STORED = [
       ]),
   ['daiselle-recent-searches', 'Your last eight searches.'],
   ['daiselle-ol-cache', 'Recent search results from Open Library, kept for an hour so pages open faster.'],
+  ['daiselle-ol-counts', 'How many books Open Library has in each language and genre, kept for a week because they take long to count.'],
 ]
 
 const SERVICES = [

@@ -85,6 +85,16 @@ DATABASES = {
     )
 }
 
+# Argon2 first: Django's recommended password hasher, harder to crack and
+# faster here than PBKDF2. Passwords saved with PBKDF2 still work and are
+# upgraded the next time the reader signs in.
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+    "django.contrib.auth.hashers.ScryptPasswordHasher",
+]
+
 AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -127,6 +137,10 @@ REST_FRAMEWORK = {
     },
 }
 
+# The browser tests sign up many readers in a few seconds; only allowed while developing.
+if DEBUG and os.environ.get("DJANGO_RELAX_THROTTLES", "").lower() == "true":
+    REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {k: "10000/minute" for k in REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]}
+
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=14),
@@ -152,6 +166,11 @@ EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "DAISELLE <no-reply@localhost>")
+
+# For the website's browser tests: emails are saved as files in this folder instead.
+EMAIL_FILE_PATH = os.environ.get("EMAIL_FILE_PATH", "").strip()
+if EMAIL_FILE_PATH:
+    EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
 
 # Password reset links work for one hour, and only once.
 PASSWORD_RESET_TIMEOUT = 60 * 60

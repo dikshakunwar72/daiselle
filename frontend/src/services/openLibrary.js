@@ -141,6 +141,56 @@ export async function searchBooks(params, opts) {
   return { total: data.numFound ?? 0, books: (data.docs || []).map(normalizeWork) }
 }
 
+/*
+ * Totals (books in a language, works in a subject). Open Library takes a
+ * second or more to count each one and they barely move, so they are kept in
+ * this browser for a week and asked for at most four at a time.
+ */
+const COUNTS_KEY = 'daiselle-ol-counts'
+const COUNTS_TTL = 7 * 24 * 60 * 60 * 1000
+const COUNTS_AT_ONCE = 4
+let countsRunning = 0
+const countsWaiting = []
+
+function readCounts() {
+  try {
+    return JSON.parse(localStorage.getItem(COUNTS_KEY)) || {}
+  } catch {
+    return {}
+  }
+}
+
+async function fewAtATime(task) {
+  if (countsRunning >= COUNTS_AT_ONCE) await new Promise((resolve) => countsWaiting.push(resolve))
+  countsRunning++
+  try {
+    return await task()
+  } finally {
+    countsRunning--
+    countsWaiting.shift()?.()
+  }
+}
+
+async function weeklyCount(name, url, params, signal) {
+  const saved = readCounts()[name]
+  if (saved && Date.now() - saved.at < COUNTS_TTL) return saved.total
+  const data = await fewAtATime(async () => {
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+    return (await openLibrary.get(url, { params, signal })).data
+  })
+  const total = data.numFound ?? data.work_count ?? null
+  try {
+    if (total != null) localStorage.setItem(COUNTS_KEY, JSON.stringify({ ...readCounts(), [name]: { at: Date.now(), total } }))
+  } catch {
+    // storage full or blocked: it will simply be counted again next time
+  }
+  return total
+}
+
+/** How many books have an edition in a language (Open Library language code). */
+export const countBooksInLanguage = (code, { signal } = {}) =>
+  weeklyCount(`language:${code}`, '/search.json', { q: '*:*', language: code, limit: 1, fields: 'key' }, signal).then((n) => n ?? 0)
+
 /** Open Library's trending works. period: 'daily' | 'weekly' | 'monthly' | 'yearly' */
 export async function getTrending(period = 'weekly', limit = 10, opts) {
   const data = await cachedGet(`/trending/${period}.json`, { limit }, opts)
@@ -517,7 +567,6 @@ export async function getSubject(key, opts) {
 }
 
 /** Just the number of works carrying a subject (a light request, for directory tiles). */
-export async function getSubjectCount(key, opts) {
-  const d = await cachedGet(`/subjects/${encodeURIComponent(key)}.json`, { limit: 0 }, opts)
-  return d.work_count ?? null
+export function getSubjectCount(key, { signal } = {}) {
+  return weeklyCount(`subject:${key}`, `/subjects/${encodeURIComponent(key)}.json`, { limit: 0 }, signal)
 }
