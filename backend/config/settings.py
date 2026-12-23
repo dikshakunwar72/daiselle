@@ -31,10 +31,6 @@ if not SECRET_KEY:
     SECRET_KEY = "dev-only-insecure-key-do-not-use-in-production"
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
-# On Render, the service's own address is given to it automatically.
-RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
-if RENDER_HOST:
-    ALLOWED_HOSTS.append(RENDER_HOST)
 # the admin pages post forms, so Django has to trust the site's own https address
 CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS if host not in ("localhost", "127.0.0.1")]
 
@@ -90,7 +86,7 @@ DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=600,
-        # hosted databases (Neon) sleep when idle: check a kept connection before reusing it
+        # check a kept connection still works before reusing it
         conn_health_checks=True,
     )
 }
@@ -188,7 +184,7 @@ PASSWORD_RESET_TIMEOUT = 60 * 60
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 
 if not DEBUG:
-    # compressed, forever-cacheable copies made by `collectstatic` when deploying
+    # compressed, forever-cacheable copies made by `collectstatic`
     STORAGES = {
         "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
         "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
@@ -199,5 +195,3 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     # browsers remember to use https for this site for 30 days
     SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
-    # Render already sends every http visitor to https before requests reach Django
-    SILENCED_SYSTEM_CHECKS = ["security.W008"]
