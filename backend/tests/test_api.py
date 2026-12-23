@@ -217,6 +217,13 @@ class PasswordTests(ApiTestCase):
         login = {"email": "ada@example.com", "password": "new-garden-77"}
         self.assertEqual(self.client.post("/api/auth/token/", login).status_code, 200)
 
+    @override_settings(DEBUG=False, EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend")
+    def test_forgot_password_says_when_email_is_not_set_up(self):
+        self.register()
+        res = self.client.post("/api/auth/password/forgot/", {"email": "ada@example.com"})
+        self.assertEqual(res.status_code, 503)
+        self.assertEqual(len(mail.outbox), 0)
+
     def test_bad_reset_link_is_refused(self):
         self.register()
         res = self.client.post("/api/auth/password/reset/", {"uid": "MQ", "token": "nope", "password": "new-garden-77"})

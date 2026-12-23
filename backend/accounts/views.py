@@ -94,6 +94,12 @@ class ForgotPasswordView(APIView):
     throttle_scope = "password"
 
     def post(self, request):
+        if not settings.DEBUG and settings.EMAIL_BACKEND.endswith("console.EmailBackend"):
+            # emails would only be printed in the server log: say so instead of pretending
+            return Response(
+                {"detail": "Password reset by email isn’t switched on for this site yet. Please contact DAISELLE for help."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         serializer = ForgotPasswordSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = User.objects.filter(email=serializer.validated_data["email"], is_active=True).first()

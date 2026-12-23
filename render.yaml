@@ -1,0 +1,40 @@
+# Render Blueprint for the DAISELLE server (the Django app in backend/).
+# On Render: New > Blueprint > pick this repository. It asks for the values
+# marked `sync: false`; nothing secret is written in this file.
+services:
+  - type: web
+    name: daiselle-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
+    # one worker so the sign-in and review limits are counted in one place
+    startCommand: gunicorn config.wsgi --workers 1 --threads 4 --timeout 60
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.6
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      # the PostgreSQL address from Neon (Connection string, starts with postgresql://)
+      - key: DATABASE_URL
+        sync: false
+      # the website's address on Vercel, e.g. https://daiselle.vercel.app
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      # optional
+      - key: TMDB_TOKEN
+        sync: false
+      # optional: an email service's SMTP details, so "Forgot password" can send emails
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false

@@ -47,6 +47,10 @@ npm run dev
 
 The website also runs on its own: leave `VITE_API_URL` empty and accounts, journals and reviews stay in the reader's browser.
 
+## Putting it online
+
+See [DEPLOY.md](DEPLOY.md): free hosting on Neon (database), Render (server) and Vercel (website), step by step.
+
 ## Tests
 
 ```bash

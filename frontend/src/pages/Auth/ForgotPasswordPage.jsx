@@ -30,7 +30,8 @@ export default function ForgotPasswordPage() {
       await api.post('/auth/password/forgot/', { email: email.trim() }, { skipAuth: true })
       setSentTo(email.trim())
     } catch (err) {
-      setFailure(toFriendlyError(err))
+      // 503: email isn't set up on this server, and it says so in its own words
+      setFailure(err.response?.status === 503 && err.response.data?.detail ? err.response.data.detail : toFriendlyError(err))
     }
     setBusy(false)
   }

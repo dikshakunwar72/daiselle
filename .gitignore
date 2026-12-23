@@ -16,3 +16,5 @@ frontend/e2e-dist/
 frontend/test-results/
 frontend/playwright-report/
 backend/e2e-mail/
+
+backend/staticfiles/

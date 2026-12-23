@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { toast } from '@/store/toastStore'
 
 /**
  * Client for DAISELLE's own server (Django REST Framework, in /backend).
@@ -12,9 +13,39 @@ export const SERVER_ENABLED = Boolean(SERVER_URL)
 
 export const api = axios.create({
   baseURL: SERVER_URL || '/api',
-  timeout: 15000,
+  // the free server sleeps when nobody has visited for a while and takes up to a minute to wake
+  timeout: 70000,
   headers: { 'Content-Type': 'application/json' },
 })
+
+/*
+ * Waking the server: start it as soon as the site opens, and if a request is
+ * still waiting after a few seconds, say why instead of leaving readers guessing.
+ */
+const WAKING_AFTER = 4000
+let wakingShown = false
+function watchSlow(config) {
+  if (wakingShown) return config
+  config._slowTimer = setTimeout(() => {
+    if (wakingShown) return
+    wakingShown = true
+    toast.info('Waking up the DAISELLE server', 'After a quiet spell this can take up to a minute. Thank you for waiting.', { duration: 9000 })
+  }, WAKING_AFTER)
+  return config
+}
+const stopWatching = (config) => config && clearTimeout(config._slowTimer)
+api.interceptors.request.use(watchSlow)
+api.interceptors.response.use(
+  (response) => (stopWatching(response.config), response),
+  (error) => {
+    stopWatching(error.config)
+    throw error
+  },
+)
+
+export function wakeServer() {
+  if (SERVER_ENABLED) api.get('/health/', { skipAuth: true }).catch(() => {})
+}
 
 /*
  * The auth store plugs in here (this module never imports it, so there is no
