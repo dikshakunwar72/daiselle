@@ -51,8 +51,9 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
+      // a separate copy of the site on its own port, so it may run next to `npm start`
       name: 'Website',
-      command: `npx vite build --outDir e2e-dist --emptyOutDir && npx vite preview --outDir e2e-dist --port ${WEB_PORT} --strictPort`,
+      command: `npx vite build --outDir e2e-dist --emptyOutDir && npx vite preview --outDir e2e-dist --port ${WEB_PORT} --strictPort --bypass-lock`,
       url: `http://localhost:${WEB_PORT}`,
       env: { VITE_API_URL: `http://127.0.0.1:${API_PORT}/api` },
       reuseExistingServer: false,

@@ -47,6 +47,13 @@ async function serverJournal(page, request) {
   return res.json()
 }
 
+/** Clicks a star the way a reader does: on the visible star, not the hidden radio button inside it. */
+async function rate(page, stars) {
+  const radio = page.getByRole('radio', { name: new RegExp(`^${stars} stars?:`) })
+  await page.locator('label', { has: radio }).click()
+  await expect(radio).toBeChecked()
+}
+
 async function openBook(page) {
   await page.goto(`/books/${BOOK.id}`)
   await expect(page.getByRole('heading', { level: 1, name: BOOK.title })).toBeVisible({ timeout: 45_000 })
@@ -98,7 +105,7 @@ test('a journal from before signing in is only added when the reader says so', a
 test('reviews are shared with every reader, and can be edited and deleted', async ({ page, browser }) => {
   await signUp(page, 'Tomas')
   await openBook(page)
-  await page.getByRole('radio', { name: /^5 stars/ }).check({ force: true })
+  await rate(page, 5)
   await page.getByLabel(/Your review/).fill('A sharp, funny book about first impressions.')
   await page.getByRole('button', { name: 'Publish review' }).click()
   await expect(page.getByText('A sharp, funny book about first impressions.')).toBeVisible()
@@ -110,7 +117,7 @@ test('reviews are shared with every reader, and can be edited and deleted', asyn
   await expect(visitor.getByText('5.0 average from 1 review on DAISELLE')).toBeVisible()
 
   await page.getByRole('button', { name: 'Edit' }).click()
-  await page.getByRole('radio', { name: /^4 stars/ }).check({ force: true })
+  await rate(page, 4)
   await page.getByRole('button', { name: 'Save changes' }).click()
   await expect(page.getByText('4.0 average from 1 review on DAISELLE')).toBeVisible()
 
